@@ -111,7 +111,14 @@ Placeholders: `{prompt}`, `{server}`, `{openforge}`, `{tmpdir}`, `{model}`.
 
 Saved transcripts keep normalised tool calls, the reply, client errors and a short stderr tail.
 Temporary, server, repository and home paths, email addresses, UUIDs and common account-id shapes
-are replaced before saving. This is pattern matching, so review a transcript before publishing it.
+are replaced before saving, as are URL logins, PEM private keys and values assigned to a known name
+such as `password`, `token` or `Authorization`. Under a JSON key only the value is replaced;
+elsewhere the rest of the line is, which can also remove part of a reply and turn it into a FAIL.
+
+This is best-effort pattern matching, not a guarantee. Known gaps include Markdown tables, XML
+tags, `name`/`value` pairs, flags passed as array items, unindented values on the next line, and
+secrets with no known name. Runs stay local (`evaluations/runs/` is ignored by Git); read a
+transcript in full before publishing it.
 
 `cases_hash` and `assets_hash` identify file versions (FNV-1a, not a security digest).
 

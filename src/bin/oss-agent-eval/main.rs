@@ -3,6 +3,7 @@
 
 mod cases;
 mod config;
+mod credentials;
 mod interrupt;
 mod parse;
 mod proc;
@@ -10,6 +11,8 @@ mod report;
 mod run;
 mod sandbox;
 mod sanitize;
+#[cfg(test)]
+mod sanitize_tests;
 mod score;
 mod transcript;
 

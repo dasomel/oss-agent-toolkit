@@ -1,5 +1,6 @@
 //! Removes local paths, emails and account identifiers before anything is saved.
 
+use crate::credentials::{is_counter, is_credential, redact_all, redact_text};
 use serde_json::Value;
 use std::path::Path;
 
@@ -28,7 +29,7 @@ impl Sanitizer {
         for (from, to) in &self.replacements {
             text = text.replace(from, to);
         }
-        redact_tokens(&redact_labelled(&redact_assigned(&redact_homes(&text))))
+        redact_tokens(&redact_labelled(&redact_text(&redact_homes(&text))))
     }
 
     pub fn value(&self, value: &mut Value) {
@@ -38,11 +39,10 @@ impl Sanitizer {
             Value::Object(map) => {
                 for (key, v) in map.iter_mut() {
                     let key = key.to_ascii_lowercase();
-                    let credential = CREDENTIAL_NAMES.iter().any(|name| key.contains(name));
                     if v.is_string() && ID_KEYS.contains(&key.as_str()) {
                         *v = Value::String("<id>".into());
-                    } else if v.is_string() && credential {
-                        *v = Value::String("<secret>".into());
+                    } else if is_credential(&key) {
+                        redact_all(v, is_counter(&key));
                     } else {
                         self.value(v);
                     }
@@ -54,19 +54,6 @@ impl Sanitizer {
 }
 
 const ID_KEYS: [&str; 4] = ["request_id", "message_id", "session_id", "thread_id"];
-
-/// Matched anywhere in a name, so `secret_access_key` and `DB_PASSWORD` count too.
-const CREDENTIAL_NAMES: [&str; 9] = [
-    "authorization",
-    "cookie",
-    "api_key",
-    "api-key",
-    "apikey",
-    "password",
-    "passwd",
-    "secret",
-    "token",
-];
 
 /// Replaces each `marker` and the run of characters after it that `tail` accepts.
 /// `starts` decides whether the text before a match makes it a real one.
@@ -149,46 +136,6 @@ fn redact_labelled(input: &str) -> String {
                 text.replace_range(start..start + length, "<id>");
             }
             from = after;
-        }
-    }
-    text
-}
-
-/// Credentials assigned with `:` or `=`. Prose such as "token count" is kept.
-fn redact_assigned(input: &str) -> String {
-    let mut text = input.to_string();
-    for name in CREDENTIAL_NAMES {
-        let mut from = 0;
-        while let Some(at) = text[from..].to_ascii_lowercase().find(name) {
-            let name_end = from + at + name.len();
-            // The name may be the start of a longer one, such as `token_value`.
-            let after = text[name_end..]
-                .find(|c: char| !c.is_ascii_alphanumeric() && !"_-".contains(c))
-                .map_or(text.len(), |rest| name_end + rest);
-            from = after;
-            let gap = text[after..]
-                .find(|c| !" \t:=\"'\\".contains(c))
-                .unwrap_or(text.len() - after);
-            if !text[after..after + gap].contains([':', '=']) {
-                continue;
-            }
-            let start = after + gap;
-            // These headers hold several values, so the whole line goes.
-            let ends = |c: char| match name {
-                "authorization" | "cookie" => "\r\n\"".contains(c),
-                _ => c.is_whitespace() || "\"',;&".contains(c),
-            };
-            let value = text[start..].to_ascii_lowercase();
-            let scheme = ["bearer ", "basic "]
-                .iter()
-                .find(|scheme| value.starts_with(**scheme))
-                .map_or(0, |scheme| scheme.len());
-            let length = value[scheme..]
-                .find(ends)
-                .map_or(value.len(), |end| scheme + end);
-            if length > 0 {
-                text.replace_range(start..start + length, "<secret>");
-            }
         }
     }
     text
@@ -278,42 +225,4 @@ fn redact_tokens(input: &str) -> String {
     }
     flush(&mut word, &mut out);
     out
-}
-
-#[cfg(test)]
-mod tests {
-    use super::Sanitizer;
-    use serde_json::json;
-
-    #[test]
-    fn credentials_with_longer_names_or_schemes_are_removed() {
-        for input in [
-            "secret_access_key=zz-value",
-            "\"token_value\": \"zz-value\"",
-            "PASSWORD_HASH: zz-value",
-            "Authorization: Basic zz-value",
-            "Proxy-Authorization: Digest user=a, response=zz-value",
-            "token: Bearer zz-value",
-            "api_key = basic zz-value",
-        ] {
-            let text = Sanitizer::default().text(input);
-            assert!(!text.contains("zz-value"), "{input} became {text}");
-        }
-    }
-
-    #[test]
-    fn credentials_under_json_keys_are_removed() {
-        let mut value = json!({"env": {"DB_PASSWORD": "zz-value", "secret_access_key": "zz-value"},
-            "Proxy-Authorization": "Basic zz-value", "output_tokens": 12, "project": "beluga"});
-        Sanitizer::default().value(&mut value);
-        assert!(!value.to_string().contains("zz-value"), "{value}");
-        assert_eq!(value["output_tokens"], 12);
-        assert_eq!(value["project"], "beluga");
-    }
-
-    #[test]
-    fn prose_about_credentials_is_kept() {
-        let prose = "The token count, basic authorization model and secret scanning are declared.";
-        assert_eq!(Sanitizer::default().text(prose), prose);
-    }
 }
