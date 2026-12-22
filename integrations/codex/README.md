@@ -11,17 +11,18 @@ ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.agent
 
 ## Configure the local MCP server
 
-Install the toolkit with its MCP extra:
+Build the Rust MCP server:
 
 ~~~bash
-python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+cd /absolute/path/to/oss-agent-toolkit
+cargo build --release
 ~~~
 
 Add the following to ~/.codex/config.toml (or the project .codex/config.toml if supported by your Codex version):
 
 ~~~toml
 [mcp_servers.openforge-portfolio]
-command = "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp"
+command = "/absolute/path/to/oss-agent-toolkit/target/release/oss-agent-toolkit-mcp"
 args = []
 env = { OPENFORGE_REPO_PATH = "/absolute/path/to/openforge" }
 ~~~
