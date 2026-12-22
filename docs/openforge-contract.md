@@ -39,7 +39,7 @@ This document records the source contract inspected in `dasomel/openforge` on 20
 
 ## Freshness and evidence semantics
 
-- Each source's `updated_at` is reported with its age; default stale threshold is 180 days and is configurable in the ontology reader.
+- Each source's `updated_at` is reported with its age; default stale threshold is 180 days in the Rust reader.
 - `ci=pass` means the canonical record reports CI pass; it does not imply runtime success.
 - `runtime=pass` is the only source value treated as runtime verification.
 - `not-run` remains unverified; absent evidence is unknown, not failed.
@@ -74,3 +74,8 @@ At load time, the reader checks each file against its exact supported v1 identif
 It validates required top-level arrays/objects, required record fields, non-null project category, identifier shape, and ISO calendar dates. Unsupported versions or malformed required structures fail closed with OntologyError; they are not converted into empty collections. This is an explicit runtime validator for the currently supported contract, not a claim that all optional fields are exhaustively represented by JSON Schema.
 
 Every MCP tool/resource result that returns source data carries checkout provenance: local OpenForge commit SHA, current branch, and working-tree state (including untracked files). No remote fetch or canonical-branch assumption is made. If the configured directory is not a Git checkout, provenance says so rather than inventing a revision. Absolute local filesystem paths are not exposed. Public GitHub evidence URLs are accepted only on the exact github.com host and query/fragment components are removed.
+
+
+## Rust runtime
+
+The MCP runtime is implemented in Rust with the official `rmcp` SDK. It exposes the seven registered tools and six read-only resources over stdio. Source validation, path containment, the 10 MiB file limit, allowlist projection, freshness, and Git checkout provenance are implemented in the Rust library. The runtime has no Python interpreter, provider SDK, API key, or network-fetch requirement. The Python implementation and packaging metadata have been removed.
