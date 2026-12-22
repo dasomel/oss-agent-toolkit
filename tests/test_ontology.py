@@ -72,3 +72,16 @@ def test_path_escape_is_rejected(tmp_path):
     (root / "portfolio/projects.json").symlink_to(outside)
     with pytest.raises(OntologyError, match="escapes"):
         OpenForgeOntology(root).list_projects()
+
+
+def test_sensitive_fields_and_non_public_urls_are_not_exposed(tmp_path):
+    root = copy_fixture(tmp_path)
+    relationships = root / "portfolio/relationships.json"
+    data = json.loads(relationships.read_text())
+    data["relationships"][0]["evidence"] = "https://internal.example/private"
+    relationships.write_text(json.dumps(data))
+    source = OpenForgeOntology(root)
+    edge = source.project_relationships()["relationships"][0]
+    assert "evidence" not in edge
+    maintenance = source.maintenance()["projects"][0]
+    assert "maintenance_owner" not in maintenance
