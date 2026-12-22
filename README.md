@@ -37,7 +37,7 @@ The project prompt set is designed for the existing `dasomel` OSS portfolio and 
 
 ## Install and run
 
-Rust 1.88+ and Cargo are required. Clone both repositories locally:
+Rust 1.88+ and Cargo are required. The MCP runtime uses the official `rmcp` SDK. Clone both repositories locally:
 
 ~~~bash
 git clone https://github.com/dasomel/oss-agent-toolkit.git
