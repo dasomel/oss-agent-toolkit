@@ -26,7 +26,7 @@ def test_project_allowlist_omits_unapproved_fields(tmp_path):
     project = source.get_project("sample-platform")
     assert project["project"]["status"]["evidence"]["ci"] == "pass"
     assert "proposed_relationships" not in project["project"]["status"]
-    assert project["source"]["checkout"]["commit"] is not None
+    assert project["source"]["checkout"]["revision_status"] == "not-a-git-checkout"
     assert source.get_project("unknown") is None
 
 
