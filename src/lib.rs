@@ -648,3 +648,47 @@ mod tests {
         assert_eq!(provenance["revision_status"],"not-a-git-checkout");
     }
 }
+
+
+#[cfg(test)]
+mod asset_contract_tests {
+    use serde_json::Value;
+    use std::{collections::HashSet, fs, path::Path};
+
+    #[test]
+    fn registry_matches_the_rust_server_tool_and_resource_contract() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let registry: Value = serde_json::from_slice(
+            &fs::read(root.join("mcp/tool-registry.json")).unwrap()
+        ).unwrap();
+        let expected_tools: HashSet<&str> = [
+            "get_portfolio_overview", "list_projects", "get_project",
+            "get_project_relationships", "get_capability_ownership",
+            "get_project_evidence", "find_capability_gaps",
+        ].into_iter().collect();
+        let actual_tools: HashSet<&str> = registry["tools"].as_array().unwrap().iter()
+            .map(|item| item["name"].as_str().unwrap()).collect();
+        assert_eq!(actual_tools, expected_tools);
+        let expected_resources: HashSet<&str> = [
+            "oss://portfolio/overview", "oss://portfolio/projects",
+            "oss://ontology/relationships", "oss://capabilities/catalog",
+            "oss://portfolio/milestones", "oss://portfolio/maintenance",
+        ].into_iter().collect();
+        let actual_resources: HashSet<&str> = registry["resources"].as_array().unwrap().iter()
+            .map(|item| item["uri"].as_str().unwrap()).collect();
+        assert_eq!(actual_resources, expected_resources);
+    }
+
+    #[test]
+    fn client_project_prompts_remain_provider_specific_assets() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        for name in ["claude-project.md", "agy-project.md", "gpt-project.md"] {
+            let path = root.join("prompts/clients").join(name);
+            let content = fs::read_to_string(path).unwrap();
+            assert!(content.starts_with("---"));
+            assert!(content.contains("id:"));
+            assert!(content.contains("# "));
+        }
+        assert!(root.join("prompts/project/oss-project-engineering.md").is_file());
+    }
+}
