@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from urllib.parse import urlsplit
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -63,6 +64,18 @@ class OpenForgeOntology:
         return {"status": "stale" if age > max_age_days else "current", "updated_at": updated_at, "age_days": age, "max_age_days": max_age_days}
 
     @staticmethod
+    def _public_github_url(value: Any) -> str | None:
+        if not isinstance(value, str):
+            return None
+        try:
+            parsed = urlsplit(value)
+        except ValueError:
+            return None
+        if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.username or parsed.password or parsed.port:
+            return None
+        return value
+
+    @staticmethod
     def _public_project(project: dict[str, Any]) -> dict[str, Any]:
         allowed = ("id", "repository", "name", "category", "archetype", "development_status", "adoption_percent", "role", "domains")
         result = {key: project[key] for key in allowed if key in project}
@@ -77,7 +90,10 @@ class OpenForgeOntology:
                 }
             ev = status.get("evidence", {})
             if isinstance(ev, dict):
-                safe_status["evidence"] = {key: ev[key] for key in ("issue", "pull_request", "commit", "ci", "workflow", "security", "runtime") if key in ev}
+                safe_status["evidence"] = {key: ev[key] for key in ("issue", "pull_request", "commit", "ci", "security", "runtime") if key in ev}
+                workflow = OpenForgeOntology._public_github_url(ev.get("workflow"))
+                if workflow:
+                    safe_status["evidence"]["workflow"] = workflow
             result["status"] = safe_status
         return result
 
@@ -137,7 +153,7 @@ class OpenForgeOntology:
             "freshness": self._freshness(data.get("updated_at"), self.freshness_days),
             "relationship_types": data.get("relationship_types", []),
             "relationship_statuses": data.get("relationship_statuses", []),
-            "relationships": items,
+            "relationships": safe_items,
         }
 
     def capability_ownership(self) -> dict[str, Any]:
