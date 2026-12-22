@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Provider-neutral prompts, skills, and read-only MCP access to OSS portfolio knowledge"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "Ki Ha Lee" }]
 dependencies = []
 
