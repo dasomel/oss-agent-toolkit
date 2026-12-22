@@ -147,7 +147,16 @@ class OpenForgeOntology:
         data = self.load("relationships")
         items = data.get("relationships", [])
         if project_id:
-            items = [item for item in items if item.get("source") == project_id or item.get("target") == project_id]
+            items = [item for item in items if isinstance(item, dict) and (item.get("source") == project_id or item.get("target") == project_id)]
+        safe_items = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            safe = {key: item[key] for key in ("source", "target", "type", "impact", "scope", "status") if key in item}
+            evidence_url = self._public_github_url(item.get("evidence"))
+            if evidence_url:
+                safe["evidence"] = evidence_url
+            safe_items.append(safe)
         return {
             "version": data.get("version"),
             "updated_at": data.get("updated_at"),
