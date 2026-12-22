@@ -1,4 +1,11 @@
-use chrono::{Local, NaiveDate};
+        Ok(ListResourcesResult::with_all_items(vec![
+            Resource::new("oss://portfolio/overview", "Portfolio overview"),
+            Resource::new("oss://portfolio/projects", "Portfolio projects"),
+            Resource::new("oss://ontology/relationships", "Ontology relationships"),
+            Resource::new("oss://capabilities/catalog", "Capability ownership catalog"),
+            Resource::new("oss://portfolio/milestones", "Portfolio milestones"),
+            Resource::new("oss://portfolio/maintenance", "Portfolio maintenance"),
+        ]))use chrono::{Local, NaiveDate};
 use rmcp::{
     ErrorData as McpError, RoleServer, ServerHandler,
     handler::server::wrapper::Parameters,
