@@ -1,1 +1,1 @@
-{"version":"openforge-milestones/v1","updated_at":"2026-12-20","milestones":[{"id":"mvp","name":"MVP","status":"implementing"}],"allowed_statuses":["planned","implementing","implemented"]}
+{"version":"openforge-milestones/v1","updated_at":"2026-12-20","milestones":[{"id":"mvp","name":"MVP","status":"implementing","metric":"adoption_percent","current":61.5,"target":70,"unit":"%"},{"id":"rollout","name":"Rollout","status":"implementing","projects":{"sample-platform":"design-adopted"}}],"allowed_statuses":["planned","implementing","implemented"]}

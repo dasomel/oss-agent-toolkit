@@ -28,3 +28,15 @@ The repository is the canonical authoring location for shared prompts and skills
 - Do not put credentials or machine-specific absolute paths in committed files.
 - Do not assume an MCP server is available just because a prompt lists its tool contract.
 - Do not fork shared engineering/security/evidence policy by model. Client prompts are adapters, not separate policy sources.
+
+## Client status
+
+Observed on 2026-12-23, macOS arm64. Discovery means the client listed the seven tools and six resources. A model run means the agent called tools and answered from their results.
+
+| Client | Version | Discovery | Model run |
+| --- | --- | --- | --- |
+| Claude Code | 2.1.355 | Tools confirmed | Confirmed, model claude-sonnet-5-6 |
+| Codex | codex-cli 0.179.0 | Confirmed through `codex app-server` | Not run: account usage limit |
+| AGY | 1.6.2 | Not tested | Not run: quota exhausted |
+
+Repeat the check with the [evaluation harness](../evaluations/README.md) when a client or the tool contract changes.

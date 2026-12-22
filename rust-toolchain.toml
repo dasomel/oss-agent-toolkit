@@ -1,0 +1,6 @@
+# rustup selects this pinned toolchain before Cargo runs. A Cargo without the
+# rustup proxy (for example Homebrew) ignores this file.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

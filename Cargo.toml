@@ -2,23 +2,28 @@
 name = "oss-agent-toolkit"
 version = "0.3.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.100"
 description = "Provider-neutral prompts, skills, and a read-only OpenForge MCP server"
 license = "Apache-2.0"
 repository = "https://github.com/dasomel/oss-agent-toolkit"
+default-run = "oss-agent-toolkit-mcp"
 
 [[bin]]
 name = "oss-agent-toolkit-mcp"
 path = "src/main.rs"
 
 [dependencies]
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-rmcp = { version = "=3.16.0", features = ["server", "transport-io"] }
+clap = { version = "4", features = ["derive"] }
+jiff = { version = "1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+rmcp = { version = "=3.17.0", features = ["server", "transport-io"] }
+rustix = { version = "1", features = ["fs", "process"] }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 url = "2"
 
 [dev-dependencies]
-tempfile = "3"
+jsonschema = { version = "0.67", default-features = false }
+yaml_serde = "0.10"

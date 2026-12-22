@@ -12,7 +12,7 @@ OSS Agent Toolkit packages reusable prompts, skills, and a read-only Model Conte
 | Prompts | Task contract: objective, inputs, constraints, expected output; shared OSS project engineering prompt plus client entry prompts |
 | Skills | Procedure: reusable domain knowledge and quality criteria |
 | MCP server | Data access: read-only tools/resources over a local OpenForge checkout |
-| Maintainer Workbench (future) | Internal evidence review and ontology proposal approval; not a replacement dashboard |
+| Maintainer Workbench (prototype) | Local `oss-workbench` CLI for evidence review and ontology proposal approval; prints patches, never writes to OpenForge |
 
 OpenForge remains the single source of truth. This toolkit never silently writes back to OpenForge.
 
@@ -37,7 +37,7 @@ The project prompt set is designed for the existing `dasomel` OSS portfolio and 
 
 ## Install and run
 
-Rust 1.88+ and Cargo are required. The MCP runtime uses the official `rmcp` SDK. Clone both repositories locally:
+Rust 1.100 and Cargo are required; with rustup, `rust-toolchain.toml` selects 1.100.1. The MCP runtime uses the official `rmcp` SDK. Clone both repositories locally:
 
 ~~~bash
 git clone https://github.com/dasomel/oss-agent-toolkit.git
@@ -80,12 +80,16 @@ See [Claude Code](integrations/claude/README.md), [Codex](integrations/codex/REA
 ## Development and tests
 
 ~~~bash
-cargo fmt --check
-cargo test --all-targets
-cargo clippy --all-targets
+make verify              # fmt check, clippy -D warnings, tests, release build (all --locked)
+make supply-chain-check  # cargo-deny advisories and sources; needs cargo-deny and network
 ~~~
 
-Rust tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout. The MCP runtime is Rust-only; no Python package or interpreter is required.
+Rust tests use synthetic fixtures and do not require network access, API keys, or a full OpenForge checkout. The MCP runtime is Rust-only; no Python package or interpreter is required.
+
+## Companion CLIs
+
+- `oss-agent-eval` runs the evaluation cases through an installed agent client and scores the replies. See [evaluations](evaluations/README.md).
+- `oss-workbench` triages evidence and records proposal decisions locally. See [the Workbench boundary](docs/workbench-mvp.md).
 
 ## Roadmap
 

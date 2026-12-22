@@ -19,12 +19,13 @@ Distinguish declared, observed, verified, proposed, unknown/not-run, and stale c
 - Never imply AGY compatibility without a verified client test.
 
 ## Implementation conventions
-- Rust 1.88+ for the MCP server and runtime.
+- Rust 1.100 (`rust-toolchain.toml` pins 1.100.1) for the MCP server and runtime.
 - Use the official Rust MCP SDK (rmcp), serde/serde_json, and explicit source-contract validation.
 - Keep the MCP server local-first and read-only.
 - No model-provider API dependencies or API keys in the runtime.
 - Never add write tools without an approved human-review and audit design.
 - Keep stdout reserved for MCP protocol messages; diagnostics go to stderr.
+- Tool failures return `isError: true`; output fields are allowlisted and type-checked (docs/openforge-contract.md).
 - Add regression tests for source contracts, privacy allowlists, provenance, tools, resources, and prompt/registry consistency.
 
 ## Security boundaries
@@ -36,10 +37,10 @@ Distinguish declared, observed, verified, proposed, unknown/not-run, and stale c
 ## Before submitting changes
 Run:
 ```bash
-cargo fmt --all -- --check
-cargo test --all-targets
-cargo clippy --all-targets -- -D warnings
-cargo build --release --bin oss-agent-toolkit-mcp
+make verify              # fmt check, clippy -D warnings, tests, release build (all --locked)
+make supply-chain-check  # cargo-deny advisories and sources; needs cargo-deny and network
 ```
+
+The Makefile is the only definition of the gate; CI calls these targets.
 
 Update documentation and Claude/Codex setup instructions when the runtime or public MCP contract changes.

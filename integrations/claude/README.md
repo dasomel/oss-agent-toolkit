@@ -39,3 +39,7 @@ Replace both paths with absolute local paths. Restart/reload Claude Code and con
 ## Prompts
 
 Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss-portfolio-analysis skill. Keep shared assets client-neutral.
+
+## Compatibility
+
+Claude Code 2.1.355 connected to the server and called its tools on 2026-12-23; see [client status](../README.md#client-status).

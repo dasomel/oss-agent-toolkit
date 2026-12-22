@@ -35,4 +35,4 @@ Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss
 
 ## Compatibility
 
-The configuration follows the Codex MCP TOML shape; exact client-version verification remains a release validation task. Do not infer AGY compatibility from MCP support alone.
+codex-cli 0.179.0 discovered all seven tools and six resources with this configuration (2026-12-23). A model run has not been verified yet; see [client status](../README.md#client-status). Do not infer AGY compatibility from MCP support alone.
