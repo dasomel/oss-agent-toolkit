@@ -48,7 +48,7 @@ export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
 ./target/release/oss-agent-toolkit-mcp
 ~~~
 
-The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain the supported portfolio JSON files.
+The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain all five supported portfolio JSON files. Startup exits with code 2 and writes a diagnostic to stderr when `OPENFORGE_REPO_PATH` is missing, inaccessible, or does not satisfy the source contract.
 
 ## MCP interface
 
