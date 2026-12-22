@@ -19,6 +19,53 @@ Provide an internal decision workspace for maintaining and improving an OSS port
 4. **Ontology proposal review:** display proposed changes as a diff with supporting evidence, reviewer decision, and a link to the eventual OpenForge PR.
 5. **Maintenance planning:** surface review cadence and exit-path review requirements.
 
+## Local prototype
+
+`oss-workbench` is a single-maintainer CLI. It has no server, UI, network, or GitHub access, and never writes into OpenForge. See [ADR 0002](decisions/0002-workbench-approval-workflow.md) (Accepted).
+
+```bash
+export OPENFORGE_REPO_PATH=../openforge
+export OSS_WORKBENCH_STATE_DIR="$HOME/.local/state/oss-workbench"   # must be outside OpenForge
+cargo run --bin oss-workbench -- review --project narwhal
+cargo run --bin oss-workbench -- propose --file proposal.json
+cargo run --bin oss-workbench -- list
+cargo run --bin oss-workbench -- show p-1
+cargo run --bin oss-workbench -- decide p-1 --approve --reviewer NAME --reason TEXT
+cargo run --bin oss-workbench -- export p-1 > p-1.patch
+git -C "$OPENFORGE_REPO_PATH" apply --check "$PWD/p-1.patch"
+```
+
+A proposal file for a new relationship (`kind` is `add` or `status`):
+
+```json
+{
+  "kind": "add",
+  "source": "kairos",
+  "target": "narwhal",
+  "type": "consumes",
+  "status": "proposed",
+  "impact": "low",
+  "scope": "example only",
+  "rationale": "why the change is correct",
+  "evidence": ["https://github.com/OWNER/REPO/pull/1"]
+}
+```
+
+A `status` change omits `impact` and `scope`. `impact` is `high`, `medium`, or `low`; a project cannot relate to itself. `implemented` and `tested` require an `https://github.com/` evidence URL, and other statuses drop the `evidence` field. The URL form is checked, not whether the repository is public. Both kinds require a rationale and at least one evidence reference. Unknown projects, types or statuses outside the source vocabulary, and duplicates are refused.
+
+| Workflow | Public portfolio dashboard | Workbench |
+| --- | --- | --- |
+| Present approved state | Yes | No |
+| Triage missing and unverified evidence | No | `review` |
+| Propose, approve, or reject a change | No | `propose`, `decide` |
+| Produce a canonical change | No | `export` prints a patch for a human-opened pull request |
+
+`review` reports CI, tests, security, runtime, freshness, and missing dimensions separately per project, with the source file and commit; there is no score. `unknown` means no record, not failure.
+
+Access control is filesystem permissions only, and the reviewer name is self-asserted. Before multi-user use it needs authentication, roles, and author/reviewer separation.
+
+Not yet covered: capability coverage, maintenance planning, ownership references in `review`, per-claim revision links beyond the source commit and recorded evidence URLs, and the link to the resulting OpenForge pull request.
+
 ## Non-goals
 
 - Public-facing project catalog or dashboard replacement.
