@@ -223,7 +223,7 @@ class OpenForgeOntology:
             return None
         if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.username or parsed.password or port:
             return None
-        return value
+        return parsed._replace(query="", fragment="").geturl()
 
     @classmethod
     def _safe_evidence(cls, evidence: dict[str, Any]) -> dict[str, Any]:
