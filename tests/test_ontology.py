@@ -168,3 +168,34 @@ def test_source_provenance_identifies_checkout_without_absolute_path(tmp_path):
     assert provenance["branch"]
     assert provenance["working_tree"] == "clean"
     assert "checkout_path" not in provenance
+
+
+def test_nested_project_fields_and_evidence_urls_are_filtered(tmp_path):
+    root = copy_fixture(tmp_path)
+    path = root / "portfolio/projects.json"
+    data = json.loads(path.read_text())
+    status = data["projects"][0]["status"]
+    status["owner_email"] = "private@example.invalid"
+    status["capabilities"]["sample-api"]["verification"]["private_url"] = "https://internal.example.invalid"
+    status["evidence"]["issue"] = "https://internal.example.invalid/issue/1"
+    status["evidence"]["pull_request"] = "https://github.com/example/sample-platform/pull/2"
+    path.write_text(json.dumps(data))
+    source = OpenForgeOntology(root)
+    exposed = json.dumps(source.get_project("sample-platform"))
+    assert "private@example.invalid" not in exposed
+    assert "internal.example.invalid" not in exposed
+    assert "private_url" not in exposed
+    assert "https://github.com/example/sample-platform/pull/2" in exposed
+
+
+def test_source_metadata_tracks_dirty_checkout(tmp_path):
+    import subprocess
+    root = copy_fixture(tmp_path)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+    subprocess.run(["git", "-C", str(root), "config", "user.name", "Fixture"], check=True)
+    subprocess.run(["git", "-C", str(root), "add", "."], check=True)
+    subprocess.run(["git", "-C", str(root), "commit", "-qm", "fixture"], check=True)
+    (root / "untracked.txt").write_text("local change")
+    provenance = OpenForgeOntology(root).source_provenance()
+    assert provenance["working_tree"] == "modified"
