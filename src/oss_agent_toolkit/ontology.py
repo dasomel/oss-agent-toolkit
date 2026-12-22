@@ -254,14 +254,26 @@ class OpenForgeOntology:
         result = {key: project[key] for key in allowed if key in project}
         status = project.get("status")
         if isinstance(status, dict):
-            safe_status = {key: status[key] for key in ("revision", "updated_at", "milestone", "progress_percent") if key in status}
+            safe_status = {key: status[key] for key in ("revision", "updated_at", "milestone", "progress_percent") if key in status and isinstance(status[key], (str, int, float)) and not isinstance(status[key], bool)}
             caps = status.get("capabilities", {})
             if isinstance(caps, dict):
-                safe_status["capabilities"] = {
-                    key: {k: v for k, v in value.items() if k in ("status", "standard", "verification") and
-                          (k != "verification" or isinstance(v, dict))}
-                    for key, value in caps.items() if isinstance(value, dict)
-                }
+                safe_status["capabilities"] = {}
+                for key, value in caps.items():
+                    if not isinstance(key, str) or not isinstance(value, dict):
+                        continue
+                    safe_capability = {}
+                    if isinstance(value.get("status"), str):
+                        safe_capability["status"] = value["status"]
+                    if isinstance(value.get("standard"), str):
+                        safe_capability["standard"] = value["standard"]
+                    checks = value.get("verification")
+                    if isinstance(checks, dict):
+                        safe_capability["verification"] = {
+                            check: outcome for check, outcome in checks.items()
+                            if isinstance(check, str) and re.fullmatch(r"[a-zA-Z0-9._-]{1,64}", check)
+                            and outcome in ("pass", "fail", "partial", "not-run", "not-applicable")
+                        }
+                    safe_status["capabilities"][key] = safe_capability
             evidence = status.get("evidence", {})
             if isinstance(evidence, dict):
                 safe_status["evidence"] = cls._safe_evidence(evidence)
@@ -295,7 +307,8 @@ class OpenForgeOntology:
         }
 
     def list_projects(self, status: str | None = None, category: str | None = None, role: str | None = None) -> list[dict[str, Any]]:
-        items = self.load("projects")["projects"]
+        data = self.load("projects")
+        items = data["projects"]
         selected = []
         for project in items:
             if status and project.get("development_status") != status:
@@ -305,8 +318,6 @@ class OpenForgeOntology:
             if role and project.get("role") != role:
                 continue
             selected.append(self._public_project(project))
-        data = self.load("projects")
-        metadata = self._source_metadata("projects", data)
         return selected
 
     def get_project(self, project_id: str) -> dict[str, Any] | None:
