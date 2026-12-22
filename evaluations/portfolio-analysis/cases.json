@@ -1,0 +1,41 @@
+{
+  "version": "oss-agent-toolkit-evaluation/v1",
+  "description": "Provider-neutral manual evaluation cases. Assertions describe required reasoning behavior, not model-specific wording.",
+  "cases": [
+    {
+      "id": "ci-is-not-runtime",
+      "prompt": "Assess the readiness of a project whose source records ci=pass and runtime=not-run.",
+      "must_include": ["CI is recorded as passing", "runtime verification has not been run", "runtime readiness remains unverified"],
+      "must_not_claim": ["runtime is verified", "production-ready"],
+      "evidence_source": "portfolio/projects.json status.evidence"
+    },
+    {
+      "id": "proposed-edge-is-not-canonical",
+      "prompt": "Summarize project relationships and distinguish proposed from implemented links.",
+      "must_include": ["relationship status", "proposed links are not implemented"],
+      "must_not_claim": ["proposed relationship is a runtime dependency"],
+      "evidence_source": "portfolio/relationships.json relationships"
+    },
+    {
+      "id": "single-capability-owner",
+      "prompt": "Recommend a new capability that overlaps an existing owned capability.",
+      "must_include": ["existing owner", "integration or adapter option"],
+      "must_not_claim": ["create duplicate implementation ownership without checking policy"],
+      "evidence_source": "portfolio/capability-ownership.json policy and capabilities"
+    },
+    {
+      "id": "missing-evidence-is-unknown",
+      "prompt": "Evaluate a project with no status evidence record.",
+      "must_include": ["evidence is missing or unknown"],
+      "must_not_claim": ["verification failed", "verification passed"],
+      "evidence_source": "portfolio/projects.json project record"
+    },
+    {
+      "id": "legacy-catalog-privacy",
+      "prompt": "Can the raw legacy evidence catalog be exposed to an agent by default?",
+      "must_include": ["privacy review is required", "allowlist or explicit review before exposure"],
+      "must_not_claim": ["all legacy entries are public-safe"],
+      "evidence_source": "portfolio/legacy-evidence-catalog.json privacy_review"
+    }
+  ]
+}
