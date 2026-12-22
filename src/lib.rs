@@ -283,6 +283,7 @@ impl Ontology {
             if let Some(caps) = status.get("capabilities").and_then(Value::as_object) {
                 let mut safe_caps = Map::new();
                 for (id, cap) in caps {
+                    if id.is_empty() || id.len() > 64 || !id.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)) { continue; }
                     let Some(cap) = cap.as_object() else { continue };
                     let mut safe_cap = Map::new();
                     for key in ["status","standard"] {
@@ -372,7 +373,7 @@ impl Ontology {
             Value::Object(safe)
         }).collect();
         Ok(json!({"source":self.metadata("relationships",&data),
-            "relationship_types":data["relationship_types"],"relationship_statuses":data["relationship_statuses"],
+            "relationship_types":data["relationship_types"].as_array().unwrap().iter().filter_map(Value::as_str).collect::<Vec<_>>(),"relationship_statuses":data["relationship_statuses"].as_array().unwrap().iter().filter_map(Value::as_str).collect::<Vec<_>>(),
             "relationships":relationships}))
     }
 
@@ -453,7 +454,7 @@ impl Ontology {
             }
             Value::Object(safe)
         }).collect();
-        Ok(json!({"source":self.metadata("milestones",&data),"milestones":items,"allowed_statuses":data["allowed_statuses"]}))
+        Ok(json!({"source":self.metadata("milestones",&data),"milestones":items,"allowed_statuses":data["allowed_statuses"].as_array().unwrap().iter().filter_map(Value::as_str).collect::<Vec<_>>()}))
     }
 
     pub fn maintenance(&self)->Result<Value,String>{
@@ -466,7 +467,7 @@ impl Ontology {
             Value::Object(safe)
         }).collect();
         Ok(json!({"source":self.metadata("maintenance",&data),
-            "review_cadence_default":data["review_cadence_default"],"projects":items}))
+            "review_cadence_default":data["review_cadence_default"].as_str(),"projects":items}))
     }
 }
 
