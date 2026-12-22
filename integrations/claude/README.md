@@ -11,10 +11,11 @@ ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.claud
 
 ## Configure the local MCP server
 
-Install the toolkit with its MCP extra:
+Build the Rust MCP server:
 
 ~~~bash
-python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+cd /absolute/path/to/oss-agent-toolkit
+cargo build --release
 ~~~
 
 Add the following to the project's .mcp.json (or use the equivalent user-level Claude Code MCP configuration):
@@ -23,7 +24,7 @@ Add the following to the project's .mcp.json (or use the equivalent user-level C
 {
   "mcpServers": {
     "openforge-portfolio": {
-      "command": "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp",
+      "command": "/absolute/path/to/oss-agent-toolkit/target/release/oss-agent-toolkit-mcp",
       "args": [],
       "env": {
         "OPENFORGE_REPO_PATH": "/absolute/path/to/openforge"
