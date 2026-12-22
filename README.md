@@ -1,74 +1,87 @@
 # OSS Agent Toolkit
 
-**A reusable integration toolkit for OSS knowledge and AI agents.**
+**A provider-neutral integration toolkit for OSS knowledge and AI agents.**
 
-OSS Agent Toolkit manages prompts, skills, and MCP integrations as versioned, testable assets. It helps AI clients such as Claude, Codex, and other MCP-compatible agents reason about an OSS portfolio using consistent instructions and traceable evidence.
+OSS Agent Toolkit packages reusable prompts, skills, and a read-only Model Context Protocol (MCP) server. It lets Claude Code, Codex, and other MCP-compatible clients query the canonical OSS portfolio ontology without binding the project to a model-provider API.
 
-## Why this project
-
-An OSS portfolio is more than a list of repositories. Projects have roles, capabilities, relationships, lifecycle states, milestones, and implementation evidence. AI agents need a consistent way to understand that context without embedding project-specific assumptions in every prompt.
-
-This repository separates three concerns:
+## Architecture
 
 | Layer | Responsibility |
 | --- | --- |
-| Prompts | Define the task, inputs, constraints, and expected output |
-| Skills | Provide reusable procedures, domain knowledge, and quality criteria |
-| MCP | Expose authoritative knowledge and tools to compatible AI clients |
+| [OpenForge](https://github.com/dasomel/openforge) | Canonical portfolio ontology, project registry, relationships, capabilities, milestones, maintenance, and governance |
+| Prompts | Task contract: objective, inputs, constraints, expected output |
+| Skills | Procedure: reusable domain knowledge and quality criteria |
+| MCP server | Data access: read-only tools/resources over a local OpenForge checkout |
+| Maintainer Workbench (future) | Internal evidence review and ontology proposal approval; not a replacement dashboard |
 
-OpenForge remains the canonical source of portfolio ontology and governance data. This repository consumes that knowledge and defines how agents use it; it does not create a competing source of truth.
+OpenForge remains the single source of truth. This toolkit never silently writes back to OpenForge.
 
 ## Design principles
 
-1. **Local-first authoring** — prompts and skills are plain, version-controlled files.
-2. **Provider-neutral** — core assets do not require a specific model or hosted AI API.
-3. **Evidence before inference** — distinguish declared state, observed implementation, and verified runtime behavior.
-4. **Explicit provenance** — retain source revision, observation time, evidence type, and verification status.
-5. **Human approval** — AI-generated ontology changes are proposals, never silently promoted to canonical data.
-6. **Composable interfaces** — prompts can reference skills; skills can declare required MCP capabilities.
-7. **Validate contracts** — references to skills, tools, schemas, and prompt inputs should be machine-checkable.
+1. Local-first; no implicit network fetches at runtime.
+2. Provider-neutral; no Anthropic/OpenAI/Gemini API calls or API keys.
+3. Evidence before inference; CI pass is not runtime verification.
+4. Explicit provenance and freshness metadata.
+5. Allowlist-based data exposure; legacy evidence and raw agent audit are excluded from MCP v1 pending privacy review.
+6. Human approval for every canonical ontology change.
 
-## Repository layout
+## Install and run
 
-```text
-prompts/       Task definitions and reusable prompt templates
-skills/        Agent skills and procedural guidance
-mcp/           MCP server implementation and protocol contracts
-schemas/       JSON Schemas for shared data contracts
-integrations/  Client setup examples and compatibility notes
-examples/      End-to-end usage examples
-scripts/       Local validation utilities
-tests/         Contract and repository validation tests
-docs/          Architecture, conventions, and roadmap
-```
+Python 3.11+ is required. Clone both repositories locally:
 
-## Initial workflow
+~~~bash
+git clone https://github.com/dasomel/oss-agent-toolkit.git
+git clone https://github.com/dasomel/openforge.git
+cd oss-agent-toolkit
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[mcp]"
+export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
+oss-agent-toolkit-mcp
+~~~
 
-1. Choose a prompt from `prompts/` and supply its required inputs.
-2. Load the referenced skill instructions.
-3. Connect the MCP server when the task requires authoritative portfolio context.
-4. Execute the task with an MCP-compatible agent.
-5. Review evidence and proposed changes before updating OpenForge.
+The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain the supported portfolio JSON files.
 
-Prompts and skills remain useful without MCP. In that mode, the agent must clearly state which context is unavailable rather than inventing portfolio facts.
+## MCP interface
 
-## Status
+### Tools
 
-The repository is in its foundation phase. The first milestone establishes conventions, schemas, examples, and validation. The MCP server will be implemented against the validated OpenForge data contract in a subsequent milestone.
+- get_portfolio_overview
+- list_projects(status?, category?, role?)
+- get_project(project_id)
+- get_project_relationships(project_id?)
+- get_capability_ownership
+- get_project_evidence(project_id)
+- find_capability_gaps
 
-## Development
+### Resources
 
-Requirements: Python 3.11+.
+- oss://portfolio/overview
+- oss://portfolio/projects
+- oss://ontology/relationships
+- oss://capabilities/catalog
+- oss://portfolio/milestones
+- oss://portfolio/maintenance
 
-```bash
-python -m pip install -e ".[dev]"
+The observed source contract and exposure decisions are documented in [docs/openforge-contract.md](docs/openforge-contract.md).
+
+## Client configuration
+
+See [Claude Code](integrations/claude/README.md) and [Codex](integrations/codex/README.md). AGY integration remains unverified; no compatibility claim is made until tested against its documented interface.
+
+## Development and tests
+
+~~~bash
+python -m pip install -e ".[dev,mcp]"
 pytest
 python scripts/validate_assets.py
-```
+~~~
 
-## Related project
+Tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout.
 
-- [OpenForge](https://github.com/dasomel/openforge) — canonical OSS portfolio ontology and engineering governance.
+## Roadmap
+
+See [docs/roadmap.md](docs/roadmap.md). Workbench scope is tracked separately and intentionally avoids duplicating the public portfolio dashboard.
 
 ## License
 
