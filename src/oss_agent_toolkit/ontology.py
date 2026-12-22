@@ -69,9 +69,10 @@ class OpenForgeOntology:
             return None
         try:
             parsed = urlsplit(value)
+            port = parsed.port
         except ValueError:
             return None
-        if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.username or parsed.password or parsed.port:
+        if parsed.scheme != "https" or parsed.hostname != "github.com" or parsed.username or parsed.password or port:
             return None
         return value
 
