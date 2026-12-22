@@ -37,17 +37,15 @@ The project prompt set is designed for the existing `dasomel` OSS portfolio and 
 
 ## Install and run
 
-Python 3.11+ is required. Clone both repositories locally:
+Rust 1.88+ and Cargo are required. Clone both repositories locally:
 
 ~~~bash
 git clone https://github.com/dasomel/oss-agent-toolkit.git
 git clone https://github.com/dasomel/openforge.git
 cd oss-agent-toolkit
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[mcp]"
+cargo build --release
 export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
-oss-agent-toolkit-mcp
+./target/release/oss-agent-toolkit-mcp
 ~~~
 
 The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain the supported portfolio JSON files.
@@ -82,12 +80,12 @@ See [Claude Code](integrations/claude/README.md), [Codex](integrations/codex/REA
 ## Development and tests
 
 ~~~bash
-python -m pip install -e ".[dev,mcp]"
-pytest
-python scripts/validate_assets.py
+cargo fmt --check
+cargo test --all-targets
+cargo clippy --all-targets -- -D warnings
 ~~~
 
-Tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout.
+Rust tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout. The MCP runtime is Rust-only; no Python package or interpreter is required.
 
 ## Roadmap
 
