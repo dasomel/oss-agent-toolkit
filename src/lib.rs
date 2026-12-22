@@ -1,11 +1,4 @@
-        Ok(ListResourcesResult::with_all_items(vec![
-            Resource::new("oss://portfolio/overview", "Portfolio overview"),
-            Resource::new("oss://portfolio/projects", "Portfolio projects"),
-            Resource::new("oss://ontology/relationships", "Ontology relationships"),
-            Resource::new("oss://capabilities/catalog", "Capability ownership catalog"),
-            Resource::new("oss://portfolio/milestones", "Portfolio milestones"),
-            Resource::new("oss://portfolio/maintenance", "Portfolio maintenance"),
-        ]))use chrono::{Local, NaiveDate};
+use chrono::{Local, NaiveDate};
 use rmcp::{
     ErrorData as McpError, RoleServer, ServerHandler,
     handler::server::wrapper::Parameters,
@@ -542,15 +535,15 @@ impl ServerHandler for ToolkitServer {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
     }
 
-    async fn list_resources(&self, _request: Option<PaginatedRequestParams>, _context: RequestContext<RoleServer>)
-        -> Result<ListResourcesResult, McpError> {
+    async fn list_resources(&self,_request:Option<PaginatedRequestParams>,_context:RequestContext<RoleServer>)
+        ->Result<ListResourcesResult,McpError>{
         Ok(ListResourcesResult::with_all_items(vec![
-            Resource::new("oss://portfolio/overview", "Portfolio overview"),
-            Resource::new("oss://portfolio/projects", "Portfolio projects"),
-            Resource::new("oss://ontology/relationships", "Ontology relationships"),
-            Resource::new("oss://capabilities/catalog", "Capability ownership catalog"),
-            Resource::new("oss://portfolio/milestones", "Portfolio milestones"),
-            Resource::new("oss://portfolio/maintenance", "Portfolio maintenance"),
+            Resource::new("oss://portfolio/overview","Portfolio overview"),
+            Resource::new("oss://portfolio/projects","Portfolio projects"),
+            Resource::new("oss://ontology/relationships","Ontology relationships"),
+            Resource::new("oss://capabilities/catalog","Capability ownership catalog"),
+            Resource::new("oss://portfolio/milestones","Portfolio milestones"),
+            Resource::new("oss://portfolio/maintenance","Portfolio maintenance"),
         ]))
     }
 
@@ -567,7 +560,7 @@ impl ServerHandler for ToolkitServer {
             _=>return Err(McpError::resource_not_found("Unknown OpenForge resource",None)),
         }.map_err(|e|McpError::internal_error(e,None))?;
         Ok(ReadResourceResult::new(vec![ResourceContents::text(
-            serde_json::to_string_pretty(&result).unwrap_or_default(), &request.uri
+            serde_json::to_string_pretty(&result).unwrap_or_default(),&request.uri
         )]).into())
     }
 }
