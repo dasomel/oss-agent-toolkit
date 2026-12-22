@@ -1,0 +1,9 @@
+{
+  "version": "openforge-portfolio/v1",
+  "updated_at": "2026-12-20",
+  "portfolio": {"standard_metrics": 2, "standard_maturity_percent": 100, "adoption_percent": 50, "adoption_target_percent": 70, "adr_count": 1},
+  "projects": [
+    {"id": "sample-platform", "repository": "example/sample-platform", "name": "Sample Platform", "category": "Platform", "archetype": "Platform", "development_status": "active", "adoption_percent": 50, "role": "reference-implementation", "domains": ["kubernetes"], "status": {"revision": "0123456789abcdef", "updated_at": "2026-12-20", "milestone": "mvp", "progress_percent": 80, "capabilities": {"sample-api": {"status": "implemented", "standard": null, "verification": {"unit": "pass", "runtime": "not-run"}}}, "evidence": {"ci": "pass", "commit": "0123456789abcdef", "workflow": "https://github.com/example/sample-platform/actions/runs/1", "runtime": "not-run"}}},
+    {"id": "sample-consumer", "repository": "example/sample-consumer", "name": "Sample Consumer", "category": "Tools", "archetype": "Client", "development_status": "maintenance", "adoption_percent": null, "role": "consumer", "domains": ["platform"]}
+  ]
+}

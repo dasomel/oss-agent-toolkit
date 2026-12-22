@@ -1,60 +1,59 @@
 ---
 name: oss-portfolio-analysis
-description: Analyze an OSS portfolio using canonical ontology, project relationships, capability ownership, and traceable implementation evidence. Use when an agent needs to assess portfolio direction, project roles, capability gaps, or maintainer priorities.
+description: Analyze an OSS portfolio using OpenForge canonical ontology, relationships, capability ownership, and traceable implementation evidence.
 ---
 
 # OSS Portfolio Analysis
 
 ## When to use
 
-Use this skill for portfolio-level questions spanning multiple repositories or projects. For a single repository code review, use a repository-specific review procedure instead.
+Use for questions spanning multiple repositories or projects. For a single-repository code review, use a repository-specific review procedure.
 
 ## Required context
 
-- Portfolio registry and ontology revision.
-- Project records and relationship records.
-- Capability ownership records.
-- Evidence records, when available.
+- OpenForge source versions and freshness metadata.
+- Project records and canonical relationship records.
+- Capability ownership and consumer mappings.
+- Project evidence and verification results.
 - Analysis focus or decision to support.
 
-Use the OSS Ontology MCP when configured. Do not fabricate missing registry records.
+When the OpenForge Portfolio MCP is configured, start with get_portfolio_overview. Use list_projects, get_project, get_project_relationships, get_capability_ownership, get_project_evidence, and find_capability_gaps as needed. If a tool is unavailable, state that limitation rather than inventing data.
 
 ## Procedure
 
-1. **Establish the snapshot.** Record source revision, retrieval time, and the scope of projects included.
-2. **Map project roles.** Summarize each project's declared purpose and lifecycle state.
-3. **Map relationships.** Classify links using the source vocabulary. Do not reinterpret a conceptual association as a runtime dependency.
-4. **Map capabilities.** Identify owners, shared capabilities, concentration, and unowned capabilities.
-5. **Assess evidence.** Separate documentation, source/configuration, CI/test, runtime, and release evidence.
-6. **Find inconsistencies.** Compare declared status with observed evidence and note stale or missing proof.
-7. **Prioritize.** Rank actions by portfolio impact, risk reduction, maintenance cost, and evidence strength.
-8. **Report uncertainty.** Mark inferred conclusions and proposed ontology changes explicitly.
+1. Establish the snapshot: record source versions, updated_at, freshness, and project scope.
+2. Map project roles and lifecycle states from the canonical registry.
+3. Map relationships using the source vocabulary. Do not reinterpret conceptual associations as runtime dependencies.
+4. Map capabilities, owners, and consumers. Respect OpenForge's single-owner policy; recommend integration/adapter work rather than duplicate implementation ownership.
+5. Assess evidence by type and verification state. A CI pass does not establish runtime readiness.
+6. Identify missing, stale, conflicting, or weak evidence. Missing evidence is unknown, not failed.
+7. Prioritize actions by portfolio impact, risk reduction, maintenance cost, and evidence strength.
+8. Separate facts, interpretations, and proposals in the report.
 
-## Evidence vocabulary
+## Evidence semantics
 
-| Status | Meaning |
+| State | Meaning |
 | --- | --- |
-| declared | Present in canonical registry or project documentation |
-| observed | Found in source, configuration, or CI |
+| declared | Present in canonical registry or documentation |
+| observed | Recorded in source, configuration, or CI evidence |
 | verified | Supported by a defined successful test or runtime check |
 | proposed | Agent inference awaiting maintainer review |
-| stale | Evidence is older than its freshness policy or source revision |
+| stale | Older than the source freshness policy |
 
-Do not upgrade evidence status based on wording alone.
+Do not upgrade evidence status based on wording alone. Preserve explicit source values such as pass, fail, partial, not-run, and not-applicable.
 
 ## Output structure
 
 - Scope and snapshot
-- Portfolio map
-- Project roles and relationships
-- Capability ownership and gaps
-- Evidence assessment
-- Risks and inconsistencies
-- Prioritized actions
-- Open questions
+- Portfolio map and project roles
+- Relationships and capability ownership
+- Evidence assessment and freshness
+- Risks, gaps, and inconsistencies
+- Prioritized maintainer actions
+- Open questions and validation steps
 
-Each factual claim should carry a source reference when one is available.
+Attach source references to factual claims when available. State confidence and limitations without inventing numeric confidence scores.
 
 ## Safety and approval
 
-This skill is read-only. It may recommend an ontology change but must not directly mutate canonical records or merge a change. Changes require a maintainer-reviewed proposal and an OpenForge pull request.
+This skill is read-only. It may recommend an ontology change but must not directly mutate canonical records, open an automatic write operation, or merge a change. Canonical updates require a maintainer-reviewed proposal and an OpenForge pull request.

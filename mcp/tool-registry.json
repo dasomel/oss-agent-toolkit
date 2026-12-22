@@ -1,22 +1,23 @@
 {
   "$schema": "../schemas/mcp-tool-registry.schema.json",
-  "contract_version": "0.1.0",
-  "status": "design",
+  "contract_version": "0.2.0",
+  "status": "implementation",
+  "source_contract": "openforge-portfolio/v1 + related v1 portfolio contracts",
   "tools": [
-    { "name": "get_portfolio_overview", "status": "planned", "description": "Return portfolio summary and source snapshot metadata." },
-    { "name": "list_projects", "status": "planned", "description": "List projects with filters for lifecycle, category, and role." },
-    { "name": "get_project", "status": "planned", "description": "Return one project record and its provenance." },
-    { "name": "get_project_relationships", "status": "planned", "description": "Return relationships for a project or a selected portfolio scope." },
-    { "name": "get_capability_ownership", "status": "planned", "description": "Return capability definitions and owning projects." },
-    { "name": "get_project_evidence", "status": "planned", "description": "Return evidence records and freshness for a project." },
-    { "name": "find_capability_gaps", "status": "planned", "description": "Identify capabilities without an owner or with insufficient evidence." }
+    { "name": "get_portfolio_overview", "status": "implemented", "description": "Return portfolio summary, source versions, record counts, and freshness." },
+    { "name": "list_projects", "status": "implemented", "description": "List allowlisted project fields with lifecycle, category, and role filters." },
+    { "name": "get_project", "status": "implemented", "description": "Return one allowlisted project record and provenance." },
+    { "name": "get_project_relationships", "status": "implemented", "description": "Return canonical relationships for a project or the full portfolio." },
+    { "name": "get_capability_ownership", "status": "implemented", "description": "Return capability definitions, owners, consumers, and ownership policy." },
+    { "name": "get_project_evidence", "status": "implemented", "description": "Return recorded project evidence, capability verification, and freshness with interpretation caveats." },
+    { "name": "find_capability_gaps", "status": "implemented", "description": "Identify missing or unresolved capability owner and consumer references; does not infer evidence sufficiency." }
   ],
   "resources": [
-    { "uri": "oss://portfolio/overview", "status": "planned" },
-    { "uri": "oss://portfolio/projects", "status": "planned" },
-    { "uri": "oss://ontology/relationships", "status": "planned" },
-    { "uri": "oss://capabilities/catalog", "status": "planned" },
-    { "uri": "oss://portfolio/milestones", "status": "planned" },
-    { "uri": "oss://portfolio/maintenance", "status": "planned" }
+    { "uri": "oss://portfolio/overview", "status": "implemented" },
+    { "uri": "oss://portfolio/projects", "status": "implemented" },
+    { "uri": "oss://ontology/relationships", "status": "implemented" },
+    { "uri": "oss://capabilities/catalog", "status": "implemented" },
+    { "uri": "oss://portfolio/milestones", "status": "implemented" },
+    { "uri": "oss://portfolio/maintenance", "status": "implemented" }
   ]
 }

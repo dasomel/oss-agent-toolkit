@@ -1,31 +1,37 @@
 # Codex Setup
 
-## Skills
+## Install the skill
 
-Codex supports repository-scoped skills in `.agents/skills/<skill-name>/SKILL.md` and user-scoped skills in `~/.agents/skills/<skill-name>/SKILL.md`.
+Codex supports repository-scoped skills in .agents/skills/ and user-scoped skills in ~/.agents/skills/.
 
-For a local checkout of this repository, link a skill into a target project:
-
-```bash
-mkdir -p .agents/skills
-ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis \
-  .agents/skills/oss-portfolio-analysis
-```
-
-Or install it for the current user:
-
-```bash
+~~~bash
 mkdir -p ~/.agents/skills
-ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis \
-  ~/.agents/skills/oss-portfolio-analysis
-```
+ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.agents/skills/oss-portfolio-analysis
+~~~
 
-Replace the example path with the actual checkout path. Keep the source of truth in this repository.
+## Configure the local MCP server
+
+Install the toolkit with its MCP extra:
+
+~~~bash
+python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+~~~
+
+Add the following to ~/.codex/config.toml (or the project .codex/config.toml if supported by your Codex version):
+
+~~~toml
+[mcp_servers.openforge-portfolio]
+command = "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp"
+args = []
+env = { OPENFORGE_REPO_PATH = "/absolute/path/to/openforge" }
+~~~
+
+Use absolute paths. Restart Codex and confirm the seven tools and six resources are discoverable. No model-provider API key is required by the local server.
 
 ## Prompts
 
-Use the prompt Markdown as the task specification and include it as context in the Codex task. Canonical prompts remain client-neutral.
+Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss-portfolio-analysis skill. Keep shared assets client-neutral.
 
-## MCP
+## Compatibility
 
-The Ontology MCP server is not implemented yet. Once the server entrypoint and configuration contract are stable, this guide will include a tested Codex MCP configuration. Do not configure a guessed command or path.
+The configuration follows the Codex MCP TOML shape; exact client-version verification remains a release validation task. Do not infer AGY compatibility from MCP support alone.

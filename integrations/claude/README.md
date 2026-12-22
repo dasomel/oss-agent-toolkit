@@ -1,31 +1,40 @@
 # Claude Code Setup
 
-## Skills
+## Install the skill
 
-Claude Code discovers project skills under `.claude/skills/<skill-name>/SKILL.md` and user-level skills under `~/.claude/skills/<skill-name>/SKILL.md`.
+Claude Code supports skills in .claude/skills/ and user-level ~/.claude/skills/.
 
-For a local checkout of this repository, link a skill into a project:
-
-```bash
-mkdir -p .claude/skills
-ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis \
-  .claude/skills/oss-portfolio-analysis
-```
-
-Or install it for the current user:
-
-```bash
+~~~bash
 mkdir -p ~/.claude/skills
-ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis \
-  ~/.claude/skills/oss-portfolio-analysis
-```
+ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.claude/skills/oss-portfolio-analysis
+~~~
 
-Replace the example path with the actual checkout path. Keep the source of truth in this repository.
+## Configure the local MCP server
+
+Install the toolkit with its MCP extra:
+
+~~~bash
+python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+~~~
+
+Add the following to the project's .mcp.json (or use the equivalent user-level Claude Code MCP configuration):
+
+~~~json
+{
+  "mcpServers": {
+    "openforge-portfolio": {
+      "command": "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp",
+      "args": [],
+      "env": {
+        "OPENFORGE_REPO_PATH": "/absolute/path/to/openforge"
+      }
+    }
+  }
+}
+~~~
+
+Replace both paths with absolute local paths. Restart/reload Claude Code and confirm the openforge-portfolio server exposes the seven tools and six resources listed in the root README. This configuration uses local files only; no provider API key is required by the server.
 
 ## Prompts
 
-Use the prompt Markdown as the task specification. You can open it in the editor and provide it to Claude Code as context. Prompt files are intentionally client-neutral; do not add Claude-only syntax to the canonical prompt unless it is clearly marked.
-
-## MCP
-
-The Ontology MCP server is not implemented yet. When available, its Claude Code configuration will be documented here. Do not add a placeholder command to your active MCP configuration.
+Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss-portfolio-analysis skill. Keep shared assets client-neutral.

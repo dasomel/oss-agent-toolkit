@@ -4,20 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oss-agent-toolkit"
-version = "0.1.0"
-description = "Prompts, skills, and MCP integrations for OSS portfolio knowledge"
+version = "0.2.0"
+description = "Provider-neutral prompts, skills, and read-only MCP access to OSS portfolio knowledge"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
 authors = [{ name = "Ki Ha Lee" }]
 dependencies = []
 
 [project.optional-dependencies]
-mcp = ["mcp>=1.0.0"]
+mcp = ["mcp>=1.0.0,<2"]
 dev = ["pytest>=8.0", "jsonschema>=4.21", "PyYAML>=6.0"]
 
+[project.scripts]
+oss-agent-toolkit-mcp = "oss_agent_toolkit.server:main"
+
 [tool.setuptools]
-packages = []
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
