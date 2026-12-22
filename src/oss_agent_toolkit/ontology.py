@@ -307,7 +307,7 @@ class OpenForgeOntology:
             selected.append(self._public_project(project))
         data = self.load("projects")
         metadata = self._source_metadata("projects", data)
-        return [{"source": metadata, **project} for project in selected]
+        return selected
 
     def get_project(self, project_id: str) -> dict[str, Any] | None:
         data = self.load("projects")
