@@ -1,0 +1,1 @@
+{"version":"openforge-maintenance/v1","updated_at":"2026-12-20","review_cadence_default":"quarterly","projects":[{"project":"sample-platform","maintenance_owner":"fixture-owner","maintenance_status":"owned","strategic_role":"enabler","blast_radius":"low","exit_path_status":"defined","review_cadence":"quarterly"}]}
