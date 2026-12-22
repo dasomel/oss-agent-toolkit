@@ -1,0 +1,50 @@
+{
+  "program": "claude",
+  "verified": true,
+  "format": "claude-stream-json",
+  "default_model": "sonnet",
+  "version_args": [
+    "--version"
+  ],
+  "args": [
+    "-p",
+    "{prompt}",
+    "--mcp-config",
+    "{tmpdir}/mcp.json",
+    "--strict-mcp-config",
+    "--allowedTools",
+    "mcp__openforge-portfolio__*",
+    "--tools",
+    "",
+    "--setting-sources",
+    "",
+    "--disable-slash-commands",
+    "--no-session-persistence",
+    "--permission-mode",
+    "dontAsk",
+    "--output-format",
+    "stream-json",
+    "--verbose"
+  ],
+  "model_args": [
+    "--model",
+    "{model}"
+  ],
+  "env_remove": [
+    "CLAUDECODE",
+    "OPENFORGE_REPO_PATH"
+  ],
+  "files": {
+    "mcp.json": {
+      "mcpServers": {
+        "openforge-portfolio": {
+          "command": "{server}",
+          "args": [],
+          "env": {
+            "OPENFORGE_REPO_PATH": "{openforge}"
+          }
+        }
+      }
+    }
+  }
+}

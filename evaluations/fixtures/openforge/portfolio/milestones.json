@@ -1,0 +1,1 @@
+{"synthetic": true, "version": "openforge-milestones/v1", "updated_at": "2026-12-20", "allowed_statuses": ["planned", "implementing", "implemented"], "milestones": [{"id": "sample-mvp", "name": "Sample MVP", "status": "implementing"}]}

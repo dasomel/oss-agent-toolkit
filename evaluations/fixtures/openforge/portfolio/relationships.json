@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "version": "openforge-relationships/v1",
+  "updated_at": "2026-12-20",
+  "relationship_types": ["consumes", "integrates"],
+  "relationship_statuses": ["proposed", "implemented"],
+  "relationships": [
+    {"source": "sample-dashboard", "target": "sample-gateway", "type": "consumes", "status": "implemented", "impact": "low"},
+    {"source": "sample-gateway", "target": "sample-policy", "type": "integrates", "status": "proposed", "impact": "medium"}
+  ]
+}

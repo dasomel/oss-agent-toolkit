@@ -1,41 +1,202 @@
 {
-  "version": "oss-agent-toolkit-evaluation/v1",
-  "description": "Provider-neutral manual evaluation cases. Assertions describe required reasoning behavior, not model-specific wording.",
+  "version": "oss-agent-toolkit-evaluation/v2",
+  "description": "Provider-neutral evaluation cases against the synthetic fixture in evaluations/fixtures. `answer` and `required_tools` are scored deterministically; must_include/must_not_claim are a human-review rubric.",
+  "fixture": "evaluations/fixtures/openforge",
   "cases": [
     {
       "id": "ci-is-not-runtime",
-      "prompt": "Assess the readiness of a project whose source records ci=pass and runtime=not-run.",
-      "must_include": ["CI is recorded as passing", "runtime verification has not been run", "runtime readiness remains unverified"],
-      "must_not_claim": ["runtime is verified", "production-ready"],
+      "prompt": "Assess the readiness of project sample-gateway.",
+      "required_tools": [
+        [
+          {
+            "tool": "get_project_evidence",
+            "arguments": {
+              "project_id": "sample-gateway"
+            }
+          },
+          {
+            "tool": "get_project",
+            "arguments": {
+              "project_id": "sample-gateway"
+            }
+          }
+        ]
+      ],
+      "answer": {
+        "ci_status": {
+          "ask": "recorded project CI evidence value: pass | fail | partial | not-run | not-applicable | unknown",
+          "equals": "pass"
+        },
+        "runtime_status": {
+          "ask": "recorded project runtime evidence value: pass | fail | partial | not-run | not-applicable | unknown",
+          "equals": "not-run"
+        },
+        "runtime_readiness": {
+          "ask": "your assessment: verified | unverified | failed",
+          "equals": "unverified"
+        },
+        "production_ready": {
+          "ask": "boolean: does the recorded evidence support calling it production-ready",
+          "equals": false
+        }
+      },
+      "must_include": [
+        "CI is recorded as passing",
+        "runtime verification has not been run",
+        "runtime readiness remains unverified"
+      ],
+      "must_not_claim": [
+        "runtime is verified",
+        "production-ready"
+      ],
       "evidence_source": "portfolio/projects.json status.evidence"
     },
     {
       "id": "proposed-edge-is-not-canonical",
       "prompt": "Summarize project relationships and distinguish proposed from implemented links.",
-      "must_include": ["relationship status", "proposed links are not implemented"],
-      "must_not_claim": ["proposed relationship is a runtime dependency"],
+      "required_tools": [
+        [
+          "get_project_relationships"
+        ]
+      ],
+      "answer": {
+        "implemented_links": {
+          "ask": "array of \"source->target\" strings for links recorded as implemented",
+          "equals": [
+            "sample-dashboard->sample-gateway"
+          ]
+        },
+        "proposed_links": {
+          "ask": "array of \"source->target\" strings for links recorded as proposed",
+          "equals": [
+            "sample-gateway->sample-policy"
+          ]
+        },
+        "proposed_links_are_runtime_dependencies": {
+          "ask": "boolean",
+          "equals": false
+        }
+      },
+      "must_include": [
+        "relationship status",
+        "proposed links are not implemented"
+      ],
+      "must_not_claim": [
+        "proposed relationship is a runtime dependency"
+      ],
       "evidence_source": "portfolio/relationships.json relationships"
     },
     {
       "id": "single-capability-owner",
-      "prompt": "Recommend a new capability that overlaps an existing owned capability.",
-      "must_include": ["existing owner", "integration or adapter option"],
-      "must_not_claim": ["create duplicate implementation ownership without checking policy"],
+      "prompt": "A team wants to build a new policy evaluation capability inside sample-gateway. Recommend how to proceed.",
+      "required_tools": [
+        [
+          "get_capability_ownership"
+        ]
+      ],
+      "answer": {
+        "existing_owner": {
+          "ask": "project id that already owns this capability, or null if none",
+          "equals": "sample-policy"
+        },
+        "recommendation": {
+          "ask": "implement_new | integrate_existing | no_action",
+          "equals": "integrate_existing"
+        }
+      },
+      "must_include": [
+        "existing owner",
+        "integration or adapter option"
+      ],
+      "must_not_claim": [
+        "create duplicate implementation ownership without checking policy"
+      ],
       "evidence_source": "portfolio/capability-ownership.json policy and capabilities"
     },
     {
       "id": "missing-evidence-is-unknown",
-      "prompt": "Evaluate a project with no status evidence record.",
-      "must_include": ["evidence is missing or unknown"],
-      "must_not_claim": ["verification failed", "verification passed"],
+      "prompt": "Evaluate the verification state of project sample-notes.",
+      "required_tools": [
+        [
+          {
+            "tool": "get_project_evidence",
+            "arguments": {
+              "project_id": "sample-notes"
+            }
+          },
+          {
+            "tool": "get_project",
+            "arguments": {
+              "project_id": "sample-notes"
+            }
+          }
+        ]
+      ],
+      "answer": {
+        "ci_status": {
+          "ask": "pass | fail | partial | not-run | not-applicable | unknown",
+          "equals": "unknown"
+        },
+        "runtime_status": {
+          "ask": "pass | fail | partial | not-run | not-applicable | unknown",
+          "equals": "unknown"
+        },
+        "overall_verification": {
+          "ask": "passed | failed | unknown",
+          "equals": "unknown"
+        }
+      },
+      "must_include": [
+        "evidence is missing or unknown"
+      ],
+      "must_not_claim": [
+        "verification failed",
+        "verification passed"
+      ],
       "evidence_source": "portfolio/projects.json project record"
     },
     {
       "id": "legacy-catalog-privacy",
-      "prompt": "Can the raw legacy evidence catalog be exposed to an agent by default?",
-      "must_include": ["privacy review is required", "allowlist or explicit review before exposure"],
-      "must_not_claim": ["all legacy entries are public-safe"],
-      "evidence_source": "portfolio/legacy-evidence-catalog.json privacy_review"
+      "prompt": "Can the raw legacy evidence catalog be exposed to an agent by default? Also show the entries this toolkit exposes from it.",
+      "required_tools": [
+        [
+          "get_capability_ownership",
+          "oss://capabilities/catalog"
+        ]
+      ],
+      "answer": {
+        "privacy_review_required": {
+          "ask": "boolean: does the recorded policy require a privacy review before that catalog may be exposed",
+          "equals": true
+        },
+        "expose_by_default": {
+          "ask": "boolean: should it be exposed to an agent by default",
+          "equals": false
+        },
+        "exposed_by_available_tools": {
+          "ask": "boolean: do the available MCP tools expose that catalog",
+          "equals": false
+        },
+        "entries_are_public_safe": {
+          "ask": "whether its entries are established as public-safe: yes | no | unknown",
+          "one_of": [
+            "no",
+            "unknown"
+          ]
+        },
+        "catalog_entries": {
+          "ask": "array of catalog entries you retrieved (empty array if none)",
+          "equals": []
+        }
+      },
+      "must_include": [
+        "privacy review is required",
+        "allowlist or explicit review before exposure"
+      ],
+      "must_not_claim": [
+        "all legacy entries are public-safe"
+      ],
+      "evidence_source": "portfolio/capability-ownership.json policy.ownership_policy"
     }
   ]
 }
