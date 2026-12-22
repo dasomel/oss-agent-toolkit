@@ -1,6 +1,6 @@
 use chrono::{Local, NaiveDate};
 use rmcp::{
-    ErrorData as McpError, RoleServer, ServerHandler, ServiceExt,
+    ErrorData as McpError, RoleServer, ServerHandler,
     handler::server::wrapper::Parameters,
     model::*,
     schemars::JsonSchema,
@@ -471,7 +471,7 @@ impl Ontology {
 }
 
 fn output(result: Result<Value,String>) -> String {
-    match result { Ok(value)=>serde_json::to_string_pretty(&value).unwrap_or_else(|e|format!("{{\\"error\\":\\"serialization failed: {e}\\"}}")),
+    match result { Ok(value)=>serde_json::to_string_pretty(&value).unwrap_or_else(|e|format!(r#"{{"error":"serialization failed: {e}"}}"#)),
         Err(error)=>serde_json::to_string(&json!({"error":"ontology_error","message":error})).unwrap() }
 }
 
@@ -486,6 +486,11 @@ pub struct ListProjectsArgs {
 }
 #[derive(Debug,Deserialize,JsonSchema)]
 pub struct ProjectArgs { pub project_id: String }
+#[derive(Debug,Deserialize,JsonSchema)]
+pub struct RelationshipsArgs {
+    #[serde(default)]
+    pub project_id: Option<String>,
+}
 
 #[derive(Clone)]
 pub struct ToolkitServer;
@@ -506,8 +511,8 @@ impl ToolkitServer {
         output(self.source().and_then(|s|s.get_project(&args.project_id)))
     }
     #[tool(description="Return allowlisted canonical relationships, optionally filtered to a project ID.")]
-    fn get_project_relationships(&self,Parameters(args):Parameters<Option<ProjectArgs>>)->String{
-        output(self.source().and_then(|s|s.relationships(args.as_ref().map(|a|a.project_id.as_str()))))
+    fn get_project_relationships(&self,Parameters(args):Parameters<RelationshipsArgs>)->String{
+        output(self.source().and_then(|s|s.relationships(args.project_id.as_deref())))
     }
     #[tool(description="Return allowlisted capability owners, consumers, scopes, and ownership policy.")]
     fn get_capability_ownership(&self)->String{
@@ -525,13 +530,8 @@ impl ToolkitServer {
 
 #[tool_handler]
 impl ServerHandler for ToolkitServer {
-    fn get_info(&self)->ServerInfo {
-        ServerInfo {
-            protocol_version: ProtocolVersion::LATEST,
-            capabilities: ServerCapabilities::builder().enable_tools().enable_resources().build(),
-            server_info: Implementation::from_build_env(),
-            instructions: Some("Read-only access to a local OpenForge checkout. Source revision and freshness are included in data responses. No writes or remote fetches are performed.".into()),
-        }
+    fn get_info(&self)->ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
     }
 
     async fn list_resources(&self,_request:Option<PaginatedRequestParams>,_context:RequestContext<RoleServer>)
