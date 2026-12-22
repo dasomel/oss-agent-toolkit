@@ -1,4 +1,4 @@
-name: Validate Assets
+name: Rust MCP Validation
 
 on:
   push:
@@ -10,21 +10,28 @@ permissions:
   contents: read
 
 jobs:
-  validate:
+  rust:
+    name: Rust ${{ matrix.toolchain }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ["1.88.0", "stable"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install
-        run: python -m pip install -e ".[dev,mcp]"
-      - name: Validate prompt and skill assets
-        run: python scripts/validate_assets.py
+          toolchain: ${{ matrix.toolchain }}
+          components: rustfmt, clippy
+      - name: Cache
+        uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
       - name: Run tests
-        run: pytest
-      - name: Verify MCP server import
-        run: python -c "from oss_agent_toolkit.server import main; assert callable(main)"
+        run: cargo test --all-targets
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Build release binary
+        run: cargo build --release --bin oss-agent-toolkit-mcp
