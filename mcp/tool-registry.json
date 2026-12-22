@@ -1,8 +1,9 @@
 {
   "$schema": "../schemas/mcp-tool-registry.schema.json",
-  "contract_version": "0.2.0",
+  "contract_version": "0.3.0",
   "status": "implementation",
   "source_contract": "openforge-portfolio/v1 + related v1 portfolio contracts",
+  "runtime": "Rust / rmcp 3.16",
   "tools": [
     { "name": "get_portfolio_overview", "status": "implemented", "description": "Return portfolio summary, source versions, record counts, and freshness." },
     { "name": "list_projects", "status": "implemented", "description": "List allowlisted project fields with lifecycle, category, and role filters." },
