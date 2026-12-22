@@ -30,8 +30,10 @@ def list_projects(status: str | None = None, category: str | None = None, role: 
 @mcp.tool()
 def get_project(project_id: str) -> dict:
     """Return one allowlisted project record. Returns an error object when not found."""
-    result = _source().get_project(project_id)
-    return result if result is not None else {"error": "project_not_found", "project_id": project_id}
+    source = _source()
+    result = source.get_project(project_id)
+    return result if result is not None else {"error": "project_not_found", "project_id": project_id,
+                                            "source": source._source_metadata("projects", source.load("projects"))}
 
 
 @mcp.tool()
@@ -49,8 +51,10 @@ def get_capability_ownership() -> dict:
 @mcp.tool()
 def get_project_evidence(project_id: str) -> dict:
     """Return recorded project CI/security/runtime evidence and freshness; never infer unrecorded success."""
-    result = _source().project_evidence(project_id)
-    return result if result is not None else {"error": "project_not_found", "project_id": project_id}
+    source = _source()
+    result = source.project_evidence(project_id)
+    return result if result is not None else {"error": "project_not_found", "project_id": project_id,
+                                            "source": source._source_metadata("projects", source.load("projects"))}
 
 
 @mcp.tool()
