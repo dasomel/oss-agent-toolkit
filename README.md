@@ -2,19 +2,29 @@
 
 **A provider-neutral integration toolkit for OSS knowledge and AI agents.**
 
-OSS Agent Toolkit packages reusable prompts, skills, and a read-only Model Context Protocol (MCP) server. It lets Claude Code, Codex, and other MCP-compatible clients query the canonical OSS portfolio ontology without binding the project to a model-provider API.
+OSS Agent Toolkit packages reusable prompts, skills, and a read-only Model Context Protocol (MCP) server. It lets Claude Code, Codex, ChatGPT Projects, AGY (prompt only; client compatibility unverified), and other MCP-compatible clients query the canonical OSS portfolio ontology without binding the project to a model-provider API.
 
 ## Architecture
 
 | Layer | Responsibility |
 | --- | --- |
 | [OpenForge](https://github.com/dasomel/openforge) | Canonical portfolio ontology, project registry, relationships, capabilities, milestones, maintenance, and governance |
-| Prompts | Task contract: objective, inputs, constraints, expected output |
+| Prompts | Task contract: objective, inputs, constraints, expected output; shared OSS project engineering prompt plus client entry prompts |
 | Skills | Procedure: reusable domain knowledge and quality criteria |
 | MCP server | Data access: read-only tools/resources over a local OpenForge checkout |
 | Maintainer Workbench (future) | Internal evidence review and ontology proposal approval; not a replacement dashboard |
 
 OpenForge remains the single source of truth. This toolkit never silently writes back to OpenForge.
+
+## Project prompts
+
+The project prompt set is designed for the existing `dasomel` OSS portfolio and its different repository archetypes (OpenForge, Narwhal, KubeMetal, Beluga, ldapium, NFS Quota Agent, Kube Ready Box, and others).
+
+- [Shared OSS Project Engineering prompt](prompts/project/oss-project-engineering.md) — issue-first implementation, architecture/compatibility, security, SBOM/license, verification, evidence, and approval boundaries.
+- [Claude Code prompt](prompts/clients/claude-project.md) — uses repository `AGENTS.md` / `CLAUDE.md` and Claude Code capabilities without duplicating shared policy.
+- [AGY prompt](prompts/clients/agy-project.md) — portable entry prompt; AGY-specific integration remains unverified.
+- [GPT / ChatGPT Project prompt](prompts/clients/gpt-project.md) — persistent Project instruction entry point.
+- [Integration setup guides](integrations/README.md).
 
 ## Design principles
 
@@ -67,7 +77,7 @@ The observed source contract and exposure decisions are documented in [docs/open
 
 ## Client configuration
 
-See [Claude Code](integrations/claude/README.md) and [Codex](integrations/codex/README.md). AGY integration remains unverified; no compatibility claim is made until tested against its documented interface.
+See [Claude Code](integrations/claude/README.md), [Codex](integrations/codex/README.md), [AGY](integrations/agy/README.md), and [ChatGPT Projects](integrations/chatgpt/README.md). AGY client compatibility remains unverified; no compatibility claim is made until tested against its documented interface.
 
 ## Development and tests
 

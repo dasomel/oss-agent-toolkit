@@ -60,3 +60,17 @@ This document records the source contract inspected in `dasomel/openforge` on 20
 | `oss://portfolio/maintenance` | maintenance |
 
 The toolkit does not serve the raw legacy evidence catalog or agent audit data in this release.
+
+## Enforced source validation and checkout provenance
+
+At load time, the reader checks each file against its exact supported v1 identifier:
+
+- openforge-portfolio/v1
+- openforge-relationships/v1
+- openforge-milestones/v1
+- openforge-maintenance/v1
+- openforge-capability-ownership/v1
+
+It validates required top-level arrays/objects, required record fields, non-null project category, identifier shape, and ISO calendar dates. Unsupported versions or malformed required structures fail closed with OntologyError; they are not converted into empty collections. This is an explicit runtime validator for the currently supported contract, not a claim that all optional fields are exhaustively represented by JSON Schema.
+
+Every MCP tool/resource result that returns source data carries checkout provenance: local OpenForge commit SHA, current branch, and working-tree state (including untracked files). No remote fetch or canonical-branch assumption is made. If the configured directory is not a Git checkout, provenance says so rather than inventing a revision. Absolute local filesystem paths are not exposed. Public GitHub evidence URLs are accepted only on the exact github.com host and query/fragment components are removed.

@@ -20,16 +20,20 @@ def get_portfolio_overview() -> dict:
 
 
 @mcp.tool()
-def list_projects(status: str | None = None, category: str | None = None, role: str | None = None) -> list[dict]:
-    """List projects, optionally filtered by lifecycle status, category, or portfolio role."""
-    return _source().list_projects(status=status, category=category, role=role)
+def list_projects(status: str | None = None, category: str | None = None, role: str | None = None) -> dict:
+    """List projects with source checkout provenance, optionally filtered by status, category, or role."""
+    source = _source()
+    return {"source": source._source_metadata("projects", source.load("projects")),
+            "projects": source.list_projects(status=status, category=category, role=role)}
 
 
 @mcp.tool()
 def get_project(project_id: str) -> dict:
     """Return one allowlisted project record. Returns an error object when not found."""
-    result = _source().get_project(project_id)
-    return result if result is not None else {"error": "project_not_found", "project_id": project_id}
+    source = _source()
+    result = source.get_project(project_id)
+    return result if result is not None else {"error": "project_not_found", "project_id": project_id,
+                                            "source": source._source_metadata("projects", source.load("projects"))}
 
 
 @mcp.tool()
@@ -47,8 +51,10 @@ def get_capability_ownership() -> dict:
 @mcp.tool()
 def get_project_evidence(project_id: str) -> dict:
     """Return recorded project CI/security/runtime evidence and freshness; never infer unrecorded success."""
-    result = _source().project_evidence(project_id)
-    return result if result is not None else {"error": "project_not_found", "project_id": project_id}
+    source = _source()
+    result = source.project_evidence(project_id)
+    return result if result is not None else {"error": "project_not_found", "project_id": project_id,
+                                            "source": source._source_metadata("projects", source.load("projects"))}
 
 
 @mcp.tool()
@@ -64,7 +70,9 @@ def portfolio_overview() -> str:
 
 @mcp.resource("oss://portfolio/projects")
 def portfolio_projects() -> str:
-    return json.dumps(_source().list_projects(), ensure_ascii=False, indent=2)
+    source = _source()
+    return json.dumps({"source": source._source_metadata("projects", source.load("projects")),
+                       "projects": source.list_projects()}, ensure_ascii=False, indent=2)
 
 
 @mcp.resource("oss://ontology/relationships")
