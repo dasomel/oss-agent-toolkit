@@ -17,7 +17,7 @@ The repository is the canonical authoring location for shared prompts and skills
 3. Apply the client-specific prompt as a thin entry point.
 4. Make the shared engineering prompt and relevant project instructions available.
 5. Install or link selected skill directories using the client-specific instructions.
-6. Configure the Ontology MCP server only after its local implementation is available.
+6. Build the Rust MCP server with `cargo build --release`, then configure its binary path and `OPENFORGE_REPO_PATH`.
 7. Verify client capabilities and MCP discovery in the actual client before claiming integration support.
 
 ## Portability rules
