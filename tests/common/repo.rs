@@ -14,6 +14,8 @@ pub fn git(root: &Path, args: &[&str]) -> String {
             "-c",
             "core.hooksPath=/dev/null",
         ])
+        // Background maintenance would change files while a test runs.
+        .args(["-c", "maintenance.auto=false", "-c", "gc.auto=0"])
         .args(args)
         .output()
         .unwrap();

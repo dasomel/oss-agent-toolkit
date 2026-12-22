@@ -116,8 +116,9 @@ such as `password`, `token` or `Authorization`. Under a JSON key only the value 
 elsewhere the rest of the line is, which can also remove part of a reply and turn it into a FAIL.
 
 This is best-effort pattern matching, not a guarantee. Known gaps include Markdown tables, XML
-tags, `name`/`value` pairs, flags passed as array items, unindented values on the next line, and
-secrets with no known name. Runs stay local (`evaluations/runs/` is ignored by Git); read a
+tags, `name`/`value` pairs, flags passed as array items, unindented values on the next line,
+values spanning several lines (such as `"""` strings), and secrets whose name is not listed in
+`src/bin/oss-agent-eval/credentials.rs` (for example `privateKey`). Runs stay local (`evaluations/runs/` is ignored by Git); read a
 transcript in full before publishing it.
 
 `cases_hash` and `assets_hash` identify file versions (FNV-1a, not a security digest).

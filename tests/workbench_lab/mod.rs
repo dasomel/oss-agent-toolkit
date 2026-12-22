@@ -61,6 +61,8 @@ impl Lab {
             .arg(self.openforge())
             .args(["-c", "user.name=t", "-c", "user.email=t@example.invalid"])
             .args(["-c", "commit.gpgsign=false"])
+            // Background maintenance would change files while a test compares them.
+            .args(["-c", "maintenance.auto=false", "-c", "gc.auto=0"])
             .args(args)
             .output()
             .unwrap();
