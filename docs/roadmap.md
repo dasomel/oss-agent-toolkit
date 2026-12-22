@@ -14,13 +14,16 @@
 
 ## M3 — Evaluation and compatibility
 - [x] Sanitized contract fixtures and deterministic reader tests.
-- [ ] Validate live Claude Code and Codex clients; record exact tested versions.
-- [ ] Confirm AGY skill/MCP interface before publishing integration instructions.
-- [ ] Add repeatable agent output evaluation harness; requires client-side execution.
+- [x] Validate a live Claude Code client: 2.1.355 (see [client status](../integrations/README.md#client-status)).
+- [ ] Validate a live Codex client. Tool and resource discovery is confirmed on 0.179.0; a model run is still pending.
+- [ ] Confirm the AGY interface. The MCP registration format is confirmed on 1.6.2; tool calls and skill loading are not.
+- [x] Add a repeatable agent output evaluation harness ([evaluations](../evaluations/README.md)).
+- [ ] Run the evaluation cases on Codex and AGY, and complete the human-review rubric.
 
 ## M4 — Maintainer Workbench
-- [ ] Define workflows and access controls distinct from the public portfolio dashboard.
-- [ ] Prototype evidence review and ontology proposal approval; no silent canonical writes.
+- [x] Define workflows and access controls distinct from the public portfolio dashboard ([ADR 0002](decisions/0002-workbench-approval-workflow.md), accepted).
+- [x] Prototype evidence review and ontology proposal approval as a local CLI; no silent canonical writes.
+- [ ] Validate the workflow in real maintainer use before choosing storage, identity, or deployment.
 
 ## Non-goals for initial releases
 - Write-capable MCP tools.

@@ -11,17 +11,18 @@ ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.agent
 
 ## Configure the local MCP server
 
-Install the toolkit with its MCP extra:
+Build the Rust MCP server:
 
 ~~~bash
-python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+cd /absolute/path/to/oss-agent-toolkit
+cargo build --release
 ~~~
 
 Add the following to ~/.codex/config.toml (or the project .codex/config.toml if supported by your Codex version):
 
 ~~~toml
 [mcp_servers.openforge-portfolio]
-command = "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp"
+command = "/absolute/path/to/oss-agent-toolkit/target/release/oss-agent-toolkit-mcp"
 args = []
 env = { OPENFORGE_REPO_PATH = "/absolute/path/to/openforge" }
 ~~~
@@ -34,4 +35,4 @@ Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss
 
 ## Compatibility
 
-The configuration follows the Codex MCP TOML shape; exact client-version verification remains a release validation task. Do not infer AGY compatibility from MCP support alone.
+codex-cli 0.179.0 discovered all seven tools and six resources with this configuration (2026-12-23). A model run has not been verified yet; see [client status](../README.md#client-status). Do not infer AGY compatibility from MCP support alone.

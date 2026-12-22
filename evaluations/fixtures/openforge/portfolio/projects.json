@@ -1,0 +1,16 @@
+{
+  "synthetic": true,
+  "provenance": "Hand-written synthetic data for oss-agent-eval. Not derived from OpenForge.",
+  "version": "openforge-portfolio/v1",
+  "updated_at": "2026-12-20",
+  "portfolio": {"project_count": 4, "active_count": 4},
+  "projects": [
+    {"id": "sample-gateway", "repository": "example/sample-gateway", "name": "Sample Gateway", "category": "Platform", "development_status": "active", "role": "reference-implementation", "domains": ["networking"],
+      "status": {"revision": "0123456789abcdef", "updated_at": "2026-12-20", "capabilities": {"request-routing": {"status": "implemented", "verification": {"unit": "pass", "runtime": "not-run"}}}, "evidence": {"ci": "pass", "commit": "0123456789abcdef", "runtime": "not-run"}}},
+    {"id": "sample-dashboard", "repository": "example/sample-dashboard", "name": "Sample Dashboard", "category": "Tools", "development_status": "active", "role": "consumer", "domains": ["observability"],
+      "status": {"updated_at": "2026-12-20", "evidence": {"ci": "pass"}}},
+    {"id": "sample-policy", "repository": "example/sample-policy", "name": "Sample Policy", "category": "Platform", "development_status": "active", "role": "reference-implementation", "domains": ["security"],
+      "status": {"updated_at": "2026-12-20", "capabilities": {"policy-evaluation": {"status": "implemented", "verification": {"unit": "pass"}}}, "evidence": {"ci": "pass"}}},
+    {"id": "sample-notes", "repository": "example/sample-notes", "name": "Sample Notes", "category": "Tools", "development_status": "active", "role": "consumer", "domains": ["documentation"]}
+  ]
+}

@@ -1,4 +1,4 @@
-name: Validate Assets
+name: Rust MCP Validation
 
 on:
   push:
@@ -6,25 +6,35 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
-  validate:
-    runs-on: ubuntu-latest
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Install
-        run: python -m pip install -e ".[dev,mcp]"
-      - name: Validate prompt and skill assets
-        run: python scripts/validate_assets.py
-      - name: Run tests
-        run: pytest
-      - name: Verify MCP server import
-        run: python -c "from oss_agent_toolkit.server import main; assert callable(main)"
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install # version and components come from rust-toolchain.toml
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: make verify
+
+  supply-chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny@0.20.2
+      - run: make supply-chain-check

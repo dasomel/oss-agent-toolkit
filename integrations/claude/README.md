@@ -11,10 +11,11 @@ ln -s /absolute/path/to/oss-agent-toolkit/skills/oss-portfolio-analysis ~/.claud
 
 ## Configure the local MCP server
 
-Install the toolkit with its MCP extra:
+Build the Rust MCP server:
 
 ~~~bash
-python -m pip install -e "/absolute/path/to/oss-agent-toolkit[mcp]"
+cd /absolute/path/to/oss-agent-toolkit
+cargo build --release
 ~~~
 
 Add the following to the project's .mcp.json (or use the equivalent user-level Claude Code MCP configuration):
@@ -23,7 +24,7 @@ Add the following to the project's .mcp.json (or use the equivalent user-level C
 {
   "mcpServers": {
     "openforge-portfolio": {
-      "command": "/absolute/path/to/oss-agent-toolkit/.venv/bin/oss-agent-toolkit-mcp",
+      "command": "/absolute/path/to/oss-agent-toolkit/target/release/oss-agent-toolkit-mcp",
       "args": [],
       "env": {
         "OPENFORGE_REPO_PATH": "/absolute/path/to/openforge"
@@ -38,3 +39,7 @@ Replace both paths with absolute local paths. Restart/reload Claude Code and con
 ## Prompts
 
 Use prompts/portfolio/analyze-portfolio.md as the task contract and load the oss-portfolio-analysis skill. Keep shared assets client-neutral.
+
+## Compatibility
+
+Claude Code 2.1.355 connected to the server and called its tools on 2026-12-23; see [client status](../README.md#client-status).

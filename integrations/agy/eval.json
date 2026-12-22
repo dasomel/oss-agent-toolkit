@@ -1,0 +1,40 @@
+{
+  "program": "agy",
+  "verified": false,
+  "format": "text",
+  "version_args": [
+    "--version"
+  ],
+  "args": [
+    "--print",
+    "{prompt}",
+    "--mode",
+    "plan",
+    "--sandbox",
+    "--no-server",
+    "--new-project"
+  ],
+  "model_args": [
+    "--model",
+    "{model}"
+  ],
+  "env": {
+    "HOME": "{tmpdir}/home"
+  },
+  "env_remove": [
+    "OPENFORGE_REPO_PATH"
+  ],
+  "files": {
+    "home/.gemini/config/mcp_config.json": {
+      "mcpServers": {
+        "openforge-portfolio": {
+          "command": "{server}",
+          "disabled": false,
+          "env": {
+            "OPENFORGE_REPO_PATH": "{openforge}"
+          }
+        }
+      }
+    }
+  }
+}

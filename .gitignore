@@ -1,12 +1,6 @@
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
+/target/
 .env
 .env.*
 !.env.example
 .DS_Store
-dist/
-build/
-*.egg-info/
+/evaluations/runs/

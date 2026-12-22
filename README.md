@@ -12,7 +12,7 @@ OSS Agent Toolkit packages reusable prompts, skills, and a read-only Model Conte
 | Prompts | Task contract: objective, inputs, constraints, expected output; shared OSS project engineering prompt plus client entry prompts |
 | Skills | Procedure: reusable domain knowledge and quality criteria |
 | MCP server | Data access: read-only tools/resources over a local OpenForge checkout |
-| Maintainer Workbench (future) | Internal evidence review and ontology proposal approval; not a replacement dashboard |
+| Maintainer Workbench (prototype) | Local `oss-workbench` CLI for evidence review and ontology proposal approval; prints patches, never writes to OpenForge |
 
 OpenForge remains the single source of truth. This toolkit never silently writes back to OpenForge.
 
@@ -37,20 +37,18 @@ The project prompt set is designed for the existing `dasomel` OSS portfolio and 
 
 ## Install and run
 
-Python 3.11+ is required. Clone both repositories locally:
+Rust 1.100 and Cargo are required; with rustup, `rust-toolchain.toml` selects 1.100.1. The MCP runtime uses the official `rmcp` SDK. Clone both repositories locally:
 
 ~~~bash
 git clone https://github.com/dasomel/oss-agent-toolkit.git
 git clone https://github.com/dasomel/openforge.git
 cd oss-agent-toolkit
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e ".[mcp]"
+cargo build --release
 export OPENFORGE_REPO_PATH="/absolute/path/to/openforge"
-oss-agent-toolkit-mcp
+./target/release/oss-agent-toolkit-mcp
 ~~~
 
-The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain the supported portfolio JSON files.
+The server uses stdio transport. Keep stdout reserved for MCP protocol messages; diagnostics are written to stderr. The source checkout must contain all five supported portfolio JSON files. Startup exits with code 2 and writes a diagnostic to stderr when `OPENFORGE_REPO_PATH` is missing, inaccessible, or does not satisfy the source contract.
 
 ## MCP interface
 
@@ -82,12 +80,16 @@ See [Claude Code](integrations/claude/README.md), [Codex](integrations/codex/REA
 ## Development and tests
 
 ~~~bash
-python -m pip install -e ".[dev,mcp]"
-pytest
-python scripts/validate_assets.py
+make verify              # fmt check, clippy -D warnings, tests, release build (all --locked)
+make supply-chain-check  # cargo-deny advisories and sources; needs cargo-deny and network
 ~~~
 
-Tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout.
+Rust tests use synthetic fixtures and do not require network access, API keys, or a full OpenForge checkout. The MCP runtime is Rust-only; no Python package or interpreter is required.
+
+## Companion CLIs
+
+- `oss-agent-eval` runs the evaluation cases through an installed agent client and scores the replies. See [evaluations](evaluations/README.md).
+- `oss-workbench` triages evidence and records proposal decisions locally. See [the Workbench boundary](docs/workbench-mvp.md).
 
 ## Roadmap
 

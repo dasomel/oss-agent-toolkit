@@ -1,0 +1,59 @@
+{
+  "program": "codex",
+  "verified": false,
+  "format": "codex-jsonl",
+  "default_model": "gpt-6-luna",
+  "version_args": [
+    "--version"
+  ],
+  "args": [
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--ephemeral",
+    "-s",
+    "read-only",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--disable",
+    "hooks",
+    "--disable",
+    "apps",
+    "--disable",
+    "plugins",
+    "--disable",
+    "browser_use",
+    "--disable",
+    "computer_use",
+    "--disable",
+    "image_generation",
+    "--disable",
+    "view_image",
+    "-c",
+    "web_search=disabled",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "model_reasoning_effort=low",
+    "-c",
+    "mcp_servers.openforge-portfolio.command={server}",
+    "-c",
+    "mcp_servers.openforge-portfolio.env.OPENFORGE_REPO_PATH={openforge}",
+    "-c",
+    "mcp_servers.openforge-portfolio.default_tools_approval_mode=approve"
+  ],
+  "model_args": [
+    "-m",
+    "{model}"
+  ],
+  "trailing_args": [
+    "{prompt}"
+  ],
+  "env_remove": [
+    "OPENFORGE_REPO_PATH"
+  ]
+}
