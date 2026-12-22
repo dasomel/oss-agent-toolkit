@@ -172,7 +172,6 @@ class OpenForgeOntology:
             return dict(self._provenance_cache)
         result: dict[str, Any] = {
             "repository": "dasomel/openforge",
-            "checkout_path": str(self.root),
             "commit": None,
             "branch": None,
             "working_tree": "unknown",
@@ -197,7 +196,7 @@ class OpenForgeOntology:
 
         result["commit"] = git("rev-parse", "HEAD") or None
         result["branch"] = git("branch", "--show-current") or None
-        status = git("status", "--porcelain", "--untracked-files=no")
+        status = git("status", "--porcelain")
         if status is not None:
             result["working_tree"] = "clean" if not status else "modified"
         result["revision_status"] = "identified" if result["commit"] else "unavailable"
@@ -306,12 +305,15 @@ class OpenForgeOntology:
             if role and project.get("role") != role:
                 continue
             selected.append(self._public_project(project))
-        return selected
+        data = self.load("projects")
+        metadata = self._source_metadata("projects", data)
+        return [{"source": metadata, **project} for project in selected]
 
     def get_project(self, project_id: str) -> dict[str, Any] | None:
-        for project in self.load("projects")["projects"]:
+        data = self.load("projects")
+        for project in data["projects"]:
             if project["id"] == project_id:
-                return self._public_project(project)
+                return {"source": self._source_metadata("projects", data), "project": self._public_project(project)}
         return None
 
     def project_relationships(self, project_id: str | None = None) -> dict[str, Any]:
@@ -350,9 +352,10 @@ class OpenForgeOntology:
                 "policy": safe_policy, "capabilities": capabilities}
 
     def project_evidence(self, project_id: str) -> dict[str, Any] | None:
-        project = self.get_project(project_id)
-        if project is None:
+        project_record = self.get_project(project_id)
+        if project_record is None:
             return None
+        project = project_record["project"]
         status = project.get("status", {})
         evidence = status.get("evidence", {}) if isinstance(status, dict) else {}
         capabilities = status.get("capabilities", {}) if isinstance(status, dict) else {}
@@ -369,10 +372,9 @@ class OpenForgeOntology:
                     "verification": safe_checks,
                 })
         updated_at = status.get("updated_at") if isinstance(status, dict) else None
-        source = self.load("projects")
         result = {
             "project_id": project_id,
-            "source": self._source_metadata("projects", source),
+            "source": project_record["source"],
             "project_updated_at": updated_at,
             "freshness": self._freshness(updated_at, self.freshness_days) if updated_at else {"status": "unknown", "updated_at": None, "age_days": None, "max_age_days": self.freshness_days},
             "evidence": self._safe_evidence(evidence),
