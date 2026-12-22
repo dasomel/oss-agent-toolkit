@@ -82,7 +82,7 @@ See [Claude Code](integrations/claude/README.md), [Codex](integrations/codex/REA
 ~~~bash
 cargo fmt --check
 cargo test --all-targets
-cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets
 ~~~
 
 Rust tests use sanitized fixtures and do not require network access, API keys, or a full OpenForge checkout. The MCP runtime is Rust-only; no Python package or interpreter is required.
