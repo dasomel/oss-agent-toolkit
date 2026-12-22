@@ -1,0 +1,1 @@
+{"version":"openforge-relationships/v1","updated_at":"2026-12-20","relationship_types":["consumes"],"relationship_statuses":["implemented"],"relationships":[{"source":"sample-consumer","target":"sample-platform","type":"consumes","impact":"low","scope":"fixture","status":"implemented"}]}
