@@ -8,6 +8,7 @@
     "$schema": {"type": "string", "format": "uri-reference"},
     "contract_version": {"type": "string"},
     "source_contract": {"type": "string"},
+    "runtime": {"type": "string"},
     "status": {"type": "string", "enum": ["design", "implementation", "stable"]},
     "tools": {"type": "array", "items": {"type": "object", "required": ["name", "status", "description"], "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "status": {"type": "string", "enum": ["planned", "implemented", "deprecated"]}, "description": {"type": "string"}}, "additionalProperties": false}},
     "resources": {"type": "array", "items": {"type": "object", "required": ["uri", "status"], "properties": {"uri": {"type": "string", "pattern": "^oss://"}, "status": {"type": "string", "enum": ["planned", "implemented", "deprecated"]}}, "additionalProperties": false}}
