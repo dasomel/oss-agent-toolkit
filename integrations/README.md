@@ -2,13 +2,23 @@
 
 The repository is the canonical authoring location for shared prompts and skills. Client-specific setup should reference these files rather than maintain independent copies.
 
+## Project prompts
+
+- Shared engineering contract: [prompts/project/oss-project-engineering.md](../prompts/project/oss-project-engineering.md)
+- Claude Code: [prompt](../prompts/clients/claude-project.md) · [setup](claude/README.md)
+- AGY: [prompt](../prompts/clients/agy-project.md) · [usage](agy/README.md)
+- GPT / ChatGPT Projects: [prompt](../prompts/clients/gpt-project.md) · [setup](chatgpt/README.md)
+- Codex: [setup](codex/README.md); the shared project prompt can be used as its task contract.
+
 ## Recommended local workflow
 
 1. Clone this repository to a stable local path.
-2. Open the repository or target OSS project in your agent client.
-3. Reference prompt files directly from the repository.
-4. Install or link selected skill directories using the client-specific instructions.
-5. Configure the Ontology MCP server only after its local implementation is available.
+2. Open the target OSS project in the selected agent client.
+3. Apply the client-specific prompt as a thin entry point.
+4. Make the shared engineering prompt and relevant project instructions available.
+5. Install or link selected skill directories using the client-specific instructions.
+6. Configure the Ontology MCP server only after its local implementation is available.
+7. Verify client capabilities and MCP discovery in the actual client before claiming integration support.
 
 ## Portability rules
 
@@ -17,5 +27,4 @@ The repository is the canonical authoring location for shared prompts and skills
 - Keep client-specific configuration examples under `integrations/<client>/`.
 - Do not put credentials or machine-specific absolute paths in committed files.
 - Do not assume an MCP server is available just because a prompt lists its tool contract.
-
-See [Claude Code](claude/README.md) and [Codex](codex/README.md).
+- Do not fork shared engineering/security/evidence policy by model. Client prompts are adapters, not separate policy sources.
