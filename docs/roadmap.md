@@ -1,45 +1,28 @@
 # Roadmap
 
-## M0 — Foundations
+## M0 — Foundations (complete)
+- [x] Provider-neutral repository structure, Apache-2.0 license, prompts, skill, schemas, CI validation, and client integration guidance.
 
-- [x] Establish repository purpose and boundaries.
-- [x] Define prompt and skill conventions.
-- [x] Add a portfolio analysis prompt and skill.
-- [x] Define an initial evidence contract.
-- [ ] Add automated prompt/skill/MCP reference validation.
-- [ ] Add CI for validation and tests.
+## M1 — OpenForge contract discovery (complete for MCP v1 scope)
+- [x] Inspect canonical portfolio sources and document observed versions, fields, and exposure boundaries.
+- [x] Exclude legacy evidence and raw agent audit until dedicated privacy review.
 
-## M1 — OpenForge contract discovery
+## M2 — Read-only ontology MCP (implemented; validation in CI)
+- [x] Local-first source loading, fixed source allowlist, path containment, size limits, deterministic tools/resources.
+- [x] Evidence provenance/freshness and explicit interpretation semantics.
+- [x] Claude Code/Codex stdio setup guidance.
 
-- [ ] Inspect the current OpenForge portfolio schemas and representative records.
-- [ ] Map projects, relationships, milestones, maintenance, capability ownership, and evidence.
-- [ ] Define versioning and compatibility policy.
-- [ ] Add sanitized fixtures based on the agreed contract.
+## M3 — Evaluation and compatibility
+- [x] Sanitized contract fixtures and deterministic reader tests.
+- [ ] Validate live Claude Code and Codex clients; record exact tested versions.
+- [ ] Confirm AGY skill/MCP interface before publishing integration instructions.
+- [ ] Add repeatable agent output evaluation harness; requires client-side execution.
 
-## M2 — Read-only Ontology MCP
-
-- [ ] Implement local stdio MCP server.
-- [ ] Add resources for portfolio, projects, ontology, relationships, capabilities, milestones, and maintenance.
-- [ ] Add read-only query tools.
-- [ ] Add source revision and retrieval provenance to responses.
-- [ ] Test with Claude and Codex clients.
-
-## M3 — Agent assets and evaluation
-
-- [ ] Add architecture review and ontology consistency prompts/skills.
-- [ ] Add prompt metadata and reference validation.
-- [ ] Create repeatable evaluation cases and expected evidence properties.
-- [ ] Add client setup and packaging instructions.
-
-## M4 — Maintainer workflow
-
-- [ ] Connect Workbench to MCP query results.
-- [ ] Present evidence freshness and confidence dimensions.
-- [ ] Generate ontology change proposals.
-- [ ] Add human-reviewed OpenForge PR workflow.
+## M4 — Maintainer Workbench
+- [ ] Define workflows and access controls distinct from the public portfolio dashboard.
+- [ ] Prototype evidence review and ontology proposal approval; no silent canonical writes.
 
 ## Non-goals for initial releases
-
 - Write-capable MCP tools.
 - Model-provider API integration in the server.
 - A replacement for OpenForge registry or public portfolio dashboards.
